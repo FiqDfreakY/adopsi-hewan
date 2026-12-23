@@ -1398,7 +1398,7 @@
                                 </div>
                             </div>
 
-                            <label class="flex items-center justify-between gap-4 glass-input p-4 rounded-2xl cursor-pointer hover:border-[var(--accent)]/40 transition-colors">
+                            <label class="flex items-center justify-between gap-4 glass-input p-4 rounded-2xl cursor-pointer hover:border-[#E58D54]/45 transition-colors">
                                 <div>
                                     <p class="font-heading font-bold text-sm text-main">Tabungan Kesehatan & Vaksin</p>
                                     <p class="text-xs text-muted">Disarankan Rp 75.000/bulan untuk dana darurat dokter hewan.</p>
@@ -1727,6 +1727,13 @@
                 <div id="adminContent" class="liquid-glass rounded-[28px] p-4 sm:p-6 overflow-x-auto transition-opacity duration-200"></div>
             </div>
         </div>
+
+        <!-- ======================================
+             VIEW 5: HALAMAN DETAIL ANABUL (2 KOLOM PENUH)
+             ====================================== -->
+        <div id="view-detail" class="view-panel hidden-view pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8">
+            <div id="detailPageContent" class="max-w-[1380px] mx-auto space-y-8 sm:space-y-10"></div>
+        </div>
     </main>
 
     <!-- ==========================================
@@ -1742,23 +1749,10 @@
     </footer>
 
     <!-- ==========================================
-         MODAL: DETAIL ANABUL & FORM ADOPSI (RAPI)
-         ========================================== -->
-    <div id="detailModal" class="modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="closeModalOnBackdrop(event, 'detailModal')">
-        <div class="modal-panel liquid-glass-strong rounded-[32px] max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
-            <button type="button" onclick="closeModal('detailModal')" aria-label="Tutup"
-                class="sticky sm:absolute top-4 right-4 ml-auto mr-4 mt-4 sm:m-0 z-40 w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-black/75 transition-colors">
-                ✕
-            </button>
-            <div id="detailModalBody" class="-mt-12 sm:mt-0"></div>
-        </div>
-    </div>
-
-    <!-- ==========================================
          MODAL: TAMBAH HEWAN (ADMIN DEMO)
          ========================================== -->
     <div id="addPetModal" class="modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'addPetModal')">
-        <div class="modal-panel liquid-glass-strong rounded-[30px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+        <div class="modal-panel liquid-glass-strong rounded-[30px] max-w-lg w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-8 relative">
             <button type="button" onclick="closeModal('addPetModal')" aria-label="Tutup" class="absolute top-5 right-5 w-9 h-9 rounded-full glass-input flex items-center justify-center text-muted hover:text-main">✕</button>
             <div class="mb-5 pr-8">
                 <span class="text-[11px] font-heading font-bold uppercase tracking-widest text-accent">Katalog Anabul</span>
@@ -1830,7 +1824,7 @@
          MODAL: INFO & DAFTAR FOSTER SEMENTARA
          ========================================== -->
     <div id="fosterModal" class="modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'fosterModal')">
-        <div class="modal-panel liquid-glass-strong rounded-[30px] max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+        <div class="modal-panel liquid-glass-strong rounded-[30px] max-w-lg w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-8 relative">
             <button type="button" onclick="closeModal('fosterModal')" aria-label="Tutup" class="absolute top-5 right-5 w-9 h-9 rounded-full glass-input flex items-center justify-center text-muted hover:text-main">✕</button>
             <div class="space-y-2 mb-5 pr-8">
                 <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-main">Jadi Foster Sementara</h3>
@@ -1869,7 +1863,7 @@
                     <label for="fosterArea" class="block text-xs font-semibold text-muted mb-1">Area Tempat Tinggal</label>
                     <input id="fosterArea" required type="text" placeholder="Misal: Tembalang, Banyumanik, Pedurungan" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm placeholder:text-muted">
                 </div>
-                <label class="glass-input rounded-2xl p-3.5 flex items-start gap-3 text-xs text-muted cursor-pointer hover:border-[var(--accent)]/40 transition-colors">
+                <label class="glass-input rounded-2xl p-3.5 flex items-start gap-3 text-xs text-muted cursor-pointer hover:border-[#E58D54]/45 transition-colors">
                     <input id="fosterConsent" type="checkbox" required class="mt-0.5">
                     <span>Saya siap menyediakan ruang sementara yang aman selama masa pemulihan/tunggu adopsi.</span>
                 </label>
@@ -1903,7 +1897,7 @@
          MODAL: BANDINGKAN 2 ANABUL (COMPARE MODE)
          ========================================== -->
     <div id="compareModal" class="modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'compareModal')">
-        <div class="modal-panel liquid-glass-strong rounded-[30px] max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+        <div class="modal-panel liquid-glass-strong rounded-[30px] max-w-3xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-8 relative">
             <button type="button" onclick="closeModal('compareModal')" aria-label="Tutup" class="absolute top-5 right-5 w-9 h-9 rounded-full glass-input flex items-center justify-center text-muted hover:text-main">✕</button>
             <div class="mb-6 pr-10">
                 <span class="text-[11px] font-heading font-bold uppercase tracking-widest text-accent">Compare Mode</span>
@@ -2178,10 +2172,11 @@
             if (!nextEl) return;
 
             activeView = targetView;
+            const navTarget = targetView === 'detail' ? 'katalog' : targetView;
 
             // Update desktop nav track styles
             document.querySelectorAll('#mainNavTrack .nav-tab-btn').forEach(btn => {
-                const isMatch = btn.dataset.view === targetView;
+                const isMatch = btn.dataset.view === navTarget;
                 btn.classList.toggle('text-white', isMatch);
                 btn.classList.toggle('font-bold', isMatch);
                 btn.classList.toggle('text-muted', !isMatch);
@@ -2192,12 +2187,12 @@
             if (targetView === 'admin') {
                 if (navSlider) navSlider.style.opacity = '0';
             } else {
-                positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${targetView}"]`, false);
+                positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${navTarget}"]`, false);
             }
 
             // Update mobile quick nav
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-                const isMatch = btn.dataset.mobileView === targetView;
+                const isMatch = btn.dataset.mobileView === navTarget;
                 btn.classList.toggle('bg-accent', isMatch);
                 btn.classList.toggle('text-white', isMatch);
                 btn.classList.toggle('font-bold', isMatch);
@@ -2894,153 +2889,322 @@
         }
 
         /* ==========================================
-           8. DETAIL ANABUL & FORM ADOPSI (RAPI)
+           8. HALAMAN DETAIL ANABUL & FORM ADOPSI (2 KOLOM SEJAJAR)
            ========================================== */
-        function openDetailModal(petId) {
+        let currentDetailPetId = null;
+
+        function renderDetailPage(petId) {
+            const container = document.getElementById('detailPageContent');
+            if (!container) return;
+
             const pet = pets.find(p => Number(p.id) === Number(petId));
-            if (!pet) return;
+            if (!pet) {
+                container.innerHTML = `
+                    <div>
+                        <button type="button" onclick="switchView('katalog')"
+                            class="btn-press inline-flex items-center gap-2 liquid-glass px-4 py-2 rounded-full text-xs sm:text-sm font-heading font-bold text-main hover:text-accent">
+                            <span>←</span>
+                            <span>Kembali ke Katalog</span>
+                        </button>
+                    </div>
+                    <section class="liquid-glass rounded-[32px] p-10 sm:p-14 text-center max-w-2xl mx-auto space-y-4">
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-main">Anabul Tidak Ditemukan</h2>
+                        <p class="text-sm text-muted">Data anabul yang kamu cari sudah tidak tersedia di katalog.</p>
+                        <button type="button" onclick="switchView('katalog')"
+                            class="btn-press inline-flex items-center gap-2 bg-accent text-white font-heading font-bold text-sm px-6 py-3 rounded-full shadow-lg shadow-[#D47A42]/25">
+                            <span>Jelajahi Katalog Anabul</span>
+                            <span>→</span>
+                        </button>
+                    </section>
+                `;
+                return;
+            }
 
-            const body = document.getElementById('detailModalBody');
-            if (!body) return;
-
+            currentDetailPetId = Number(pet.id);
             const estMonthly = pet.species === 'Anjing' ? 'Rp 505.000' : 'Rp 385.000';
             const isAvail = (pet.status || 'Tersedia') === 'Tersedia';
+            const tags = Array.isArray(pet.tags) ? pet.tags : [];
+            const otherPets = getAvailablePets().filter(p => Number(p.id) !== Number(pet.id)).slice(0, 3);
 
-            body.innerHTML = `
-                <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                    <!-- Left: Photo + Specs -->
-                    <div class="lg:col-span-6 flex flex-col border-b lg:border-b-0 lg:border-r border-[var(--glass-border-subtle)]">
-                        <div class="relative h-64 sm:h-72 overflow-hidden rounded-t-[32px] lg:rounded-tr-none shrink-0 bg-black/15">
-                            <img src="${escapeHtml(pet.img)}"
-                                 onerror="this.src='https://placehold.co/700x500/2A1E17/E58D54?text=${encodeURIComponent(pet.name)}'"
-                                 alt="${escapeHtml(pet.name)}" class="w-full h-full object-cover object-center">
-                            <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none"></div>
-
-                            <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2 pr-12">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border ${isAvail ? 'border-emerald-400/35 text-emerald-300' : 'border-white/20 text-white'} text-[11px] font-heading font-bold">
-                                    <span class="w-1.5 h-1.5 rounded-full ${isAvail ? 'bg-emerald-400' : 'bg-white/70'}"></span>
-                                    <span>${isAvail ? 'Siap Diadopsi' : 'Sudah Diadopsi'}</span>
-                                </span>
-                                <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] font-heading font-bold text-white">
-                                    ${escapeHtml(pet.species)}
-                                </span>
-                            </div>
-
-                            <div class="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
-                                <div class="min-w-0">
-                                    <h3 class="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight truncate">${escapeHtml(pet.name)}</h3>
-                                    <p class="text-xs sm:text-sm text-white/85 truncate">${escapeHtml(pet.breed)} • ${escapeHtml(pet.gender)}</p>
-                                </div>
-                                <span class="shrink-0 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] font-heading font-bold text-white">
-                                    ${escapeHtml(pet.age)}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="p-5 sm:p-6 flex-1 flex flex-col gap-5">
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div class="glass-input rounded-2xl p-3 space-y-1">
-                                    <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
-                                        <svg class="w-3.5 h-3.5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                        <span>Gender</span>
-                                    </div>
-                                    <p class="font-heading font-bold text-xs sm:text-sm text-main">${escapeHtml(pet.gender)}</p>
-                                </div>
-                                <div class="glass-input rounded-2xl p-3 space-y-1">
-                                    <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
-                                        <svg class="w-3.5 h-3.5 shrink-0 ${pet.vaccinated ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">${pet.vaccinated ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>' : '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>'}</svg>
-                                        <span>Vaksinasi</span>
-                                    </div>
-                                    <p class="font-heading font-bold text-xs sm:text-sm ${pet.vaccinated ? 'text-emerald-600 dark:text-emerald-400' : 'text-main opacity-75'}">${pet.vaccinated ? 'Sudah Vaksin' : 'Belum Vaksin'}</p>
-                                </div>
-                                <div class="glass-input rounded-2xl p-3 space-y-1">
-                                    <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
-                                        <svg class="w-3.5 h-3.5 shrink-0 ${pet.sterilized ? 'text-accent' : 'text-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                        <span>Sterilisasi</span>
-                                    </div>
-                                    <p class="font-heading font-bold text-xs sm:text-sm ${pet.sterilized ? 'text-accent' : 'text-main opacity-75'}">${pet.sterilized ? 'Sudah Steril' : 'Belum Steril'}</p>
-                                </div>
-                                <div class="glass-input rounded-2xl p-3 space-y-1">
-                                    <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
-                                        <svg class="w-3.5 h-3.5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.2"/></svg>
-                                        <span>Est. Biaya</span>
-                                    </div>
-                                    <p class="font-heading font-bold text-xs sm:text-sm text-main tabular-nums">${estMonthly}<span class="text-[10px] text-muted font-semibold">/bln</span></p>
-                                </div>
-                            </div>
-
-                            <div class="pl-3.5 border-l-2 border-[var(--accent)] space-y-1">
-                                <p class="text-[10px] font-heading font-extrabold uppercase tracking-widest text-accent">Tentang ${escapeHtml(pet.name)}</p>
-                                <p class="text-xs sm:text-sm text-main leading-relaxed">${escapeHtml(pet.bio)}</p>
-                            </div>
-
-                            <div class="flex flex-wrap gap-1.5">
-                                ${(pet.tags || []).map(t => `<span class="text-[11px] font-heading font-semibold px-2.5 py-1 rounded-full bg-accent-soft border border-[var(--accent)]/20 text-accent">#${escapeHtml(t)}</span>`).join('')}
-                            </div>
-
-                            <div class="mt-auto glass-input rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                                <p class="text-[11px] text-muted leading-snug">Ingin hitung rincian biaya pakan & grooming?</p>
-                                <button type="button" onclick="closeModal('detailModal'); switchView('panduan');"
-                                    class="btn-press shrink-0 px-3 py-1.5 rounded-full bg-accent-soft text-accent font-heading font-bold text-[11px]">
-                                    Kalkulator →
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right: Adoption Form -->
-                    <div class="lg:col-span-6 p-5 sm:p-7 flex flex-col">
-                        <div class="pb-4 border-b border-[var(--glass-border-subtle)] space-y-1 pr-8">
-                            <span class="inline-flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-widest text-accent">
-                                <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
-                                <span>Formulir Adopsi Gratis</span>
-                            </span>
-                            <h4 class="font-heading text-xl sm:text-2xl font-extrabold text-main">Ajukan Adopsi ${escapeHtml(pet.name)}</h4>
-                            <p class="text-xs text-muted leading-relaxed">Data pengajuan langsung masuk ke Panel Admin (Demo) untuk simulasi verifikasi relawan.</p>
-                        </div>
-
-                        <form onsubmit="handleAdoptSubmit(event, ${Number(pet.id)})" class="flex-1 flex flex-col gap-3.5 pt-4">
-                            <div>
-                                <label for="adoptName" class="block text-xs font-heading font-semibold text-main mb-1">Nama Lengkap</label>
-                                <input id="adoptName" required type="text" placeholder="Nama lengkap kamu" class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm placeholder:text-muted">
-                            </div>
-                            <div>
-                                <label for="adoptPhone" class="block text-xs font-heading font-semibold text-main mb-1">Nomor WhatsApp Aktif</label>
-                                <input id="adoptPhone" required type="tel" placeholder="08xxxxxxxxxx" class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm placeholder:text-muted">
-                            </div>
-                            <div>
-                                <label for="adoptResidence" class="block text-xs font-heading font-semibold text-main mb-1">Tempat Tinggal Saat Ini</label>
-                                <select id="adoptResidence" class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm">
-                                    <option value="Rumah Pribadi">Tinggal di Rumah Pribadi</option>
-                                    <option value="Kos Pet-Friendly">Tinggal di Kos Pet-Friendly</option>
-                                    <option value="Apartemen">Tinggal di Apartemen</option>
-                                </select>
-                            </div>
-                            <div class="flex-1 flex flex-col">
-                                <label for="adoptReason" class="block text-xs font-heading font-semibold text-main mb-1">Alasan & Kesiapan Merawat</label>
-                                <textarea id="adoptReason" rows="3" required
-                                    placeholder="Ceritakan singkat lingkungan rumah dan alasan ingin mengadopsi ${escapeHtml(pet.name)}..."
-                                    class="glass-input w-full flex-1 min-h-[88px] px-4 py-2.5 rounded-2xl text-sm resize-none placeholder:text-muted"></textarea>
-                            </div>
-                            <label class="glass-input rounded-2xl p-3 flex items-start gap-2.5 text-[11px] text-muted leading-relaxed cursor-pointer hover:border-[var(--accent)]/45 transition-colors">
-                                <input type="checkbox" required class="mt-0.5">
-                                <span>Saya berkomitmen merawat <strong class="text-main font-semibold">${escapeHtml(pet.name)}</strong> dengan penuh kasih sayang dan tidak memperjualbelikannya.</span>
-                            </label>
-                            <button type="submit" class="btn-press w-full bg-accent text-white font-heading font-bold text-sm py-3 rounded-2xl shadow-lg shadow-[#D47A42]/25">
-                                Kirim Pengajuan Adopsi
-                            </button>
-                        </form>
-
-                        <div class="mt-4 pt-3 border-t border-[var(--glass-border-subtle)] flex items-center gap-2 text-[11px] text-muted">
-                            <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            <span>Adopsi di PawHome <strong class="text-main font-semibold">gratis tanpa biaya pembelian</strong>.</span>
-                        </div>
-                    </div>
+            container.innerHTML = `
+                <!-- Tombol Kembali -->
+                <div>
+                    <button type="button" onclick="switchView('katalog')"
+                        class="btn-press inline-flex items-center gap-2 liquid-glass px-4 py-2 rounded-full text-xs sm:text-sm font-heading font-bold text-main hover:text-accent">
+                        <span>←</span>
+                        <span>Kembali ke Katalog</span>
+                    </button>
                 </div>
+
+                <!-- 2 Kolom Sejajar Atas-Bawah (Profil Anabul + Formulir Adopsi) -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
+
+                    <!-- Kolom Kiri: Foto Hero + Detail Profil Lengkap -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="liquid-glass rounded-[32px] overflow-hidden flex-1 flex flex-col">
+                            <!-- Foto Hero -->
+                            <div class="relative h-72 sm:h-[360px] lg:h-[385px] overflow-hidden shrink-0 bg-black/10">
+                                <img src="${escapeHtml(pet.img)}"
+                                     onerror="this.src='https://placehold.co/800x600/2A1E17/E58D54?text=${encodeURIComponent(pet.name)}'"
+                                     alt="${escapeHtml(pet.name)}"
+                                     class="w-full h-full object-cover object-center">
+                                <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none"></div>
+
+                                <!-- Lencana Status & Jenis -->
+                                <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        ${isAvail ? `
+                                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-emerald-400/35 text-xs font-heading font-bold text-emerald-300 shadow-sm">
+                                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                                <span>Siap Diadopsi</span>
+                                            </span>
+                                        ` : `
+                                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-xs font-heading font-bold text-white/95 shadow-sm">
+                                                <span>✓</span>
+                                                <span>Sudah Diadopsi</span>
+                                            </span>
+                                        `}
+                                        <span class="px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-xs font-heading font-bold text-white shadow-sm">
+                                            ${escapeHtml(pet.species)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Overlay Nama, Ras & Umur -->
+                                <div class="absolute inset-x-6 bottom-5 flex flex-wrap items-end justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight drop-shadow-sm">${escapeHtml(pet.name)}</h1>
+                                        <p class="text-sm text-white/90 mt-0.5 font-medium">${escapeHtml(pet.breed)} • ${escapeHtml(pet.gender)}</p>
+                                    </div>
+                                    <span class="shrink-0 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-xs font-heading font-bold text-white shadow-sm">
+                                        Umur ${escapeHtml(pet.age)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Isi Detail Profil -->
+                            <div class="p-6 sm:p-7 flex-1 flex flex-col gap-6">
+                                <!-- 4 Kotak Spesifikasi Seragam -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <!-- Gender -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                                                <circle cx="12" cy="7" r="4"/>
+                                            </svg>
+                                            <span>Gender</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm text-main">${escapeHtml(pet.gender)}</p>
+                                    </div>
+
+                                    <!-- Vaksinasi -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 shrink-0 ${pet.vaccinated ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                                                ${pet.vaccinated
+                                                    ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>'
+                                                    : '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>'}
+                                            </svg>
+                                            <span>Vaksinasi</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm ${pet.vaccinated ? 'text-emerald-600 dark:text-emerald-400' : 'text-main opacity-75'}">
+                                            ${pet.vaccinated ? 'Sudah Vaksin' : 'Belum Vaksin'}
+                                        </p>
+                                    </div>
+
+                                    <!-- Sterilisasi -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 shrink-0 ${pet.sterilized ? 'text-accent' : 'text-muted'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                ${pet.sterilized
+                                                    ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>'
+                                                    : '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>'}
+                                            </svg>
+                                            <span>Sterilisasi</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm ${pet.sterilized ? 'text-accent' : 'text-main opacity-75'}">
+                                            ${pet.sterilized ? 'Sudah Steril' : 'Belum Steril'}
+                                        </p>
+                                    </div>
+
+                                    <!-- Est. Biaya -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="2" y="6" width="20" height="12" rx="3"/>
+                                                <circle cx="12" cy="12" r="2.2"/>
+                                            </svg>
+                                            <span>Est. Biaya</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm text-main tabular-nums whitespace-nowrap">
+                                            ${estMonthly}<span class="text-[11px] font-semibold text-muted">/bln</span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Tentang Anabul -->
+                                <div class="pl-4 border-l-2 border-[var(--accent)] space-y-1.5">
+                                    <h2 class="font-heading text-[11px] font-extrabold uppercase tracking-widest text-accent">Tentang ${escapeHtml(pet.name)}</h2>
+                                    <p class="text-sm sm:text-[15px] text-main leading-relaxed">${escapeHtml(pet.bio)}</p>
+                                </div>
+
+                                <!-- Karakter & Kebiasaan -->
+                                ${tags.length ? `
+                                    <div class="space-y-2.5">
+                                        <p class="text-[11px] font-heading font-bold uppercase tracking-wider text-muted">Karakter & Kebiasaan</p>
+                                        <div class="flex flex-wrap gap-2">
+                                            ${tags.map(t => `<span class="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-heading font-semibold">#${escapeHtml(t)}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                ` : ''}
+
+                                <!-- Banner Link ke Kalkulator Biaya -->
+                                <div class="mt-auto glass-input rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                                    <div class="flex items-start gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="4" y="3" width="16" height="18" rx="3"/>
+                                                <path stroke-linecap="round" d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>
+                                            </svg>
+                                        </div>
+                                        <div class="space-y-0.5 min-w-0">
+                                            <p class="font-heading font-bold text-xs sm:text-sm text-main">Ingin hitung rincian pakan & perawatan bulanan?</p>
+                                            <p class="text-xs text-muted">Sesuaikan dengan kualitas pakan dan frekuensi grooming pilihanmu.</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="switchView('panduan')"
+                                        class="btn-press shrink-0 whitespace-nowrap px-4 py-2.5 rounded-full bg-accent-soft border border-[#E58D54]/25 text-accent font-heading font-bold text-xs hover:brightness-105 text-center">
+                                        Buka Kalkulator →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Formulir Pengajuan Adopsi Gratis -->
+                    <aside class="lg:col-span-5 flex flex-col">
+                        <div class="liquid-glass rounded-[32px] p-6 sm:p-7 flex-1 flex flex-col">
+                            ${!isAvail ? `
+                                <div class="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-4">
+                                    <div class="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/25">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    </div>
+                                    <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-main">
+                                        ${escapeHtml(pet.name)} Sudah Menemukan Rumah!
+                                    </h2>
+                                    <p class="text-xs sm:text-sm text-muted leading-relaxed max-w-sm">
+                                        Terima kasih atas antusiasmemu. Masih banyak sahabat lain di PawHome yang menunggu keluarga hangat sepertimu.
+                                    </p>
+                                    <button type="button" onclick="switchView('katalog')"
+                                        class="btn-press inline-flex items-center justify-center gap-2 w-full max-w-xs bg-accent text-white font-heading font-bold text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25 mt-2">
+                                        <span>Lihat Anabul Lainnya</span>
+                                        <span>→</span>
+                                    </button>
+                                </div>
+                            ` : `
+                                <!-- Header Form -->
+                                <div class="pb-5 border-b border-[var(--glass-border-subtle)] space-y-1.5">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-heading font-bold uppercase tracking-widest text-accent">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                                        <span>Formulir Adopsi Gratis</span>
+                                    </span>
+                                    <h2 class="font-heading text-2xl font-extrabold tracking-tight text-main">Ajukan Adopsi ${escapeHtml(pet.name)}</h2>
+                                    <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                        Isi data singkat di bawah ini. Relawan PawHome akan menghubungimu lewat WhatsApp dalam 1×24 jam untuk sesi kenalan.
+                                    </p>
+                                </div>
+
+                                <!-- Body Form -->
+                                <form onsubmit="handleAdoptSubmit(event, ${Number(pet.id)})" class="flex-1 flex flex-col gap-4 pt-5">
+                                    <div>
+                                        <label for="adoptName" class="block text-xs font-heading font-semibold text-main mb-1.5">Nama Lengkap</label>
+                                        <input id="adoptName" required type="text" placeholder="Nama lengkap kamu"
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm placeholder:text-muted">
+                                    </div>
+
+                                    <div>
+                                        <label for="adoptPhone" class="block text-xs font-heading font-semibold text-main mb-1.5">Nomor WhatsApp Aktif</label>
+                                        <input id="adoptPhone" required type="tel" placeholder="08xxxxxxxxxx"
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm placeholder:text-muted">
+                                    </div>
+
+                                    <div>
+                                        <label for="adoptResidence" class="block text-xs font-heading font-semibold text-main mb-1.5">Tempat Tinggal Saat Ini</label>
+                                        <select id="adoptResidence" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                            <option value="Rumah Pribadi">Tinggal di Rumah Pribadi</option>
+                                            <option value="Kos Pet-Friendly">Tinggal di Kos Pet-Friendly</option>
+                                            <option value="Apartemen">Tinggal di Apartemen</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="flex-1 flex flex-col">
+                                        <label for="adoptReason" class="block text-xs font-heading font-semibold text-main mb-1.5">Alasan & Kesiapan Merawat</label>
+                                        <textarea id="adoptReason" rows="4" required
+                                            placeholder="Ceritakan singkat lingkungan tempat tinggal dan alasan ingin mengadopsi ${escapeHtml(pet.name)}..."
+                                            class="glass-input w-full flex-1 min-h-[116px] px-4 py-3 rounded-2xl text-sm resize-none placeholder:text-muted"></textarea>
+                                    </div>
+
+                                    <label class="glass-input rounded-2xl p-3.5 flex items-start gap-3 text-xs text-muted leading-relaxed cursor-pointer hover:border-[#E58D54]/45 transition-colors">
+                                        <input type="checkbox" required class="mt-0.5">
+                                        <span>Saya berkomitmen merawat <strong class="text-main font-semibold">${escapeHtml(pet.name)}</strong> dengan penuh kasih sayang, menyediakan pakan & kesehatan rutin, serta tidak memperjualbelikannya.</span>
+                                    </label>
+
+                                    <button type="submit"
+                                        class="btn-press w-full bg-accent text-white font-heading font-bold text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25">
+                                        Kirim Pengajuan Adopsi
+                                    </button>
+                                </form>
+
+                                <!-- Catatan Footer -->
+                                <div class="mt-5 pt-4 border-t border-[var(--glass-border-subtle)] flex items-center gap-2.5 text-xs text-muted">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                    </svg>
+                                    <span>Adopsi di PawHome <strong class="text-main font-semibold">gratis tanpa biaya pembelian</strong>.</span>
+                                </div>
+                            `}
+                        </div>
+                    </aside>
+                </section>
+
+                <!-- Rekomendasi Anabul Lainnya -->
+                ${otherPets.length ? `
+                    <section class="pt-8 space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                            <div>
+                                <h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Anabul Lain yang Menunggu</h2>
+                                <p class="text-sm text-muted mt-1">Kenalan juga dengan sahabat lain yang siap diajak pulang.</p>
+                            </div>
+                            <button type="button" onclick="switchView('katalog')" class="btn-press self-start sm:self-auto text-xs sm:text-sm font-heading font-bold text-accent hover:underline">
+                                Lihat Semua Katalog →
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${otherPets.map((op, idx) => buildPetCardHTML(op, idx)).join('')}
+                        </div>
+                    </section>
+                ` : ''}
             `;
 
-            enhanceCustomSelects(body, true);
-            document.getElementById('detailModal').classList.add('active');
+            enhanceCustomSelects(container, false);
+        }
+
+        function openDetailModal(petId) {
+            renderDetailPage(petId);
+            if (activeView === 'detail') {
+                const detailEl = document.getElementById('view-detail');
+                if (detailEl) {
+                    detailEl.classList.add('view-entering');
+                    void detailEl.offsetWidth;
+                    requestAnimationFrame(() => detailEl.classList.remove('view-entering'));
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                switchView('detail');
+            }
         }
 
         function handleAdoptSubmit(e, petId) {
@@ -3060,7 +3224,7 @@
             });
             persistState();
             updateAdminBadge();
-            closeModal('detailModal');
+            e.target.reset();
             showToast(`Pengajuan adopsi untuk ${pet.name} terkirim! Cek Panel Admin untuk simulasi verifikasi.`);
         }
 
@@ -3977,7 +4141,8 @@
 
                 const syncAllSliders = (instant = true) => {
                     if (activeView !== 'admin') {
-                        positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${activeView}"]`, instant);
+                        const navTarget = activeView === 'detail' ? 'katalog' : activeView;
+                        positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${navTarget}"]`, instant);
                     }
                     if (activeView === 'beranda') syncQuizSliders(instant);
                     if (activeView === 'panduan') {
