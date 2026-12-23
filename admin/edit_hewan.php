@@ -1,163 +1,128 @@
 <?php
 /**
  * ==========================================================
- * PAWHOME — EDIT DATA HEWAN (ADMIN)
- * Lokasi file: admin/edit_hewan.php
+ * PAWHOME — HALAMAN DETAIL ANABUL & FORMULIR ADOPSI
  * Proyek Pemrograman Web Dasar
  * ==========================================================
  */
 
-require_once __DIR__ . '/../koneksi.php';
+require_once __DIR__ . '/koneksi.php';
 
-// Wajib login sebagai admin sebelum mengakses halaman ini
-require_admin();
-
-$petId = isset($_GET['id']) ? (int) $_GET['id'] : (int) ($_POST['pet_id'] ?? 0);
-
-if ($petId <= 0) {
-    set_flash('ID anabul tidak valid.', 'error');
-    header('Location: dashboard.php?tab=pets');
-    exit;
-}
+$petId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$pet   = null;
 
 /* ==========================================================
-   1. AMBIL DATA HEWAN SAAT INI DARI MYSQL
+   1. AMBIL DATA ANABUL BERDASARKAN ID
    ========================================================== */
-$pet = null;
-try {
-    $stmt = $conn->prepare("SELECT * FROM pets WHERE id = ? LIMIT 1");
-    $stmt->bind_param('i', $petId);
-    $stmt->execute();
-    $pet = $stmt->get_result()->fetch_assoc() ?: null;
-    $stmt->close();
-} catch (Throwable $e) {
-    $pet = null;
-}
-
-if (!$pet) {
-    set_flash('Data anabul tidak ditemukan di database.', 'error');
-    header('Location: dashboard.php?tab=pets');
-    exit;
-}
-
-$errorMsg = '';
-$currentImgRaw = (string) ($pet['img'] ?? '');
-$form = [
-    'name'       => (string) $pet['name'],
-    'species'    => (string) $pet['species'],
-    'breed'      => (string) $pet['breed'],
-    'age'        => (string) $pet['age'],
-    'gender'     => (string) $pet['gender'],
-    'vaccinated' => (int) $pet['vaccinated'],
-    'sterilized' => (int) $pet['sterilized'],
-    'tags'       => (string) $pet['tags'],
-    'bio'        => (string) $pet['bio'],
-    'img_url'    => preg_match('/^https?:\/\//i', $currentImgRaw) ? $currentImgRaw : '',
-    'status'     => (string) $pet['status'],
-];
-
-/* ==========================================================
-   2. PROSES SUBMIT UPDATE DATA HEWAN (POST -> MYSQL)
-   ========================================================== */
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $form['name']       = trim($_POST['name'] ?? '');
-    $form['species']    = ($_POST['species'] ?? 'Kucing') === 'Anjing' ? 'Anjing' : 'Kucing';
-    $form['breed']      = trim($_POST['breed'] ?? '');
-    $form['age']        = trim($_POST['age'] ?? '');
-    $form['gender']     = ($_POST['gender'] ?? 'Betina') === 'Jantan' ? 'Jantan' : 'Betina';
-    $form['vaccinated'] = isset($_POST['vaccinated']) ? 1 : 0;
-    $form['sterilized'] = isset($_POST['sterilized']) ? 1 : 0;
-    $form['tags']       = trim($_POST['tags'] ?? '');
-    $form['bio']        = trim($_POST['bio'] ?? '');
-    $form['img_url']    = trim($_POST['img_url'] ?? '');
-    $form['status']     = ($_POST['status'] ?? 'Tersedia') === 'Diadopsi' ? 'Diadopsi' : 'Tersedia';
-
-    // Rapikan tag agar dipisahkan koma tanpa spasi berlebih
-    $cleanTags = implode(',', array_values(array_filter(array_map('trim', explode(',', $form['tags'])))));
-
-    if ($form['name'] === '' || $form['breed'] === '' || $form['age'] === '' || $form['bio'] === '') {
-        $errorMsg = 'Nama anabul, ras, umur, dan deskripsi profil wajib diisi.';
-    } else {
-        $finalImgPath = $currentImgRaw;
-        $imgReplaced  = false;
-
-        // Prioritas 1: Admin mengunggah file foto baru ke assets/img/
-        if (isset($_FILES['pet_img_file']) && ($_FILES['pet_img_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            $upload = upload_pet_image($_FILES['pet_img_file'], __DIR__ . '/../assets/img');
-            if (!$upload['ok']) {
-                $errorMsg = $upload['error'];
-            } else {
-                $finalImgPath = $upload['path'];
-                $imgReplaced  = true;
-            }
-        }
-        // Prioritas 2: Admin mengisi atau mengganti URL foto eksternal
-        elseif ($form['img_url'] !== '' && $form['img_url'] !== $currentImgRaw) {
-            if (filter_var($form['img_url'], FILTER_VALIDATE_URL)) {
-                $finalImgPath = $form['img_url'];
-                $imgReplaced  = true;
-            } else {
-                $errorMsg = 'Format URL gambar tidak valid. Awali dengan https:// atau unggah file foto.';
-            }
-        }
-
-        if ($errorMsg === '') {
-            try {
-                $stmt = $conn->prepare(
-                    "UPDATE pets
-                     SET name = ?, species = ?, breed = ?, age = ?, gender = ?,
-                         vaccinated = ?, sterilized = ?, tags = ?, bio = ?, img = ?, status = ?
-                     WHERE id = ?"
-                );
-                $stmt->bind_param(
-                    'sssssiissssi',
-                    $form['name'],
-                    $form['species'],
-                    $form['breed'],
-                    $form['age'],
-                    $form['gender'],
-                    $form['vaccinated'],
-                    $form['sterilized'],
-                    $cleanTags,
-                    $form['bio'],
-                    $finalImgPath,
-                    $form['status'],
-                    $petId
-                );
-                $stmt->execute();
-                $stmt->close();
-
-                // Bersihkan foto lama lokal di assets/img/ jika foto baru berhasil menggantikannya
-                if ($imgReplaced && str_starts_with($currentImgRaw, 'assets/img/') && $currentImgRaw !== $finalImgPath) {
-                    $oldFullPath = realpath(__DIR__ . '/../' . $currentImgRaw);
-                    $imgRoot     = realpath(__DIR__ . '/../assets/img');
-                    if ($oldFullPath && $imgRoot && str_starts_with($oldFullPath, $imgRoot) && is_file($oldFullPath)) {
-                        @unlink($oldFullPath);
-                    }
-                }
-
-                set_flash('Perubahan data "' . $form['name'] . '" berhasil disimpan!');
-                header('Location: dashboard.php?tab=pets');
-                exit;
-            } catch (Throwable $e) {
-                $errorMsg = 'Gagal memperbarui data anabul di database. Silakan coba lagi.';
-            }
-        }
+if ($petId > 0) {
+    try {
+        $stmt = $conn->prepare(
+            "SELECT id, name, species, breed, age, gender, vaccinated, sterilized, tags, bio, img, status, created_at
+             FROM pets
+             WHERE id = ?
+             LIMIT 1"
+        );
+        $stmt->bind_param('i', $petId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $pet = $result->fetch_assoc() ?: null;
+        $stmt->close();
+    } catch (Throwable $e) {
+        $pet = null;
     }
 }
 
-$previewImgSrc = $form['img_url'] !== ''
-    ? $form['img_url']
-    : resolve_pet_img($currentImgRaw, '../');
+/* ==========================================================
+   2. PROSES FORM PENGAJUAN ADOPSI (POST -> MYSQL)
+   ========================================================== */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'adopt') {
+    $postPetId = (int) ($_POST['pet_id'] ?? 0);
+    $adopter   = trim($_POST['adopter'] ?? '');
+    $phone     = trim($_POST['phone'] ?? '');
+    $residence = trim($_POST['residence'] ?? 'Rumah Pribadi');
+    $reason    = trim($_POST['reason'] ?? '');
 
-$flash = get_flash();
+    if ($postPetId <= 0 || !$pet || (int) $pet['id'] !== $postPetId) {
+        set_flash('Data anabul tidak ditemukan.', 'error');
+        header('Location: index.php?view=katalog');
+        exit;
+    }
+
+    if ($pet['status'] !== 'Tersedia') {
+        set_flash("Maaf, {$pet['name']} saat ini sudah diadopsi oleh keluarga lain.", 'info');
+        header('Location: detail.php?id=' . $postPetId);
+        exit;
+    }
+
+    if ($adopter === '' || $phone === '') {
+        set_flash('Mohon lengkapi nama lengkap dan nomor WhatsApp terlebih dahulu.', 'error');
+        header('Location: detail.php?id=' . $postPetId);
+        exit;
+    }
+
+    $allowedResidences = ['Rumah Pribadi', 'Kos Pet-Friendly', 'Apartemen'];
+    if (!in_array($residence, $allowedResidences, true)) {
+        $residence = 'Rumah Pribadi';
+    }
+
+    try {
+        $stmt = $conn->prepare(
+            "INSERT INTO applications (pet_id, pet_name, adopter, phone, residence, reason, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'Menunggu')"
+        );
+        $stmt->bind_param('isssss', $postPetId, $pet['name'], $adopter, $phone, $residence, $reason);
+        $stmt->execute();
+        $stmt->close();
+
+        set_flash("Pengajuan adopsi untuk {$pet['name']} berhasil dikirim! Relawan kami akan menghubungimu via WhatsApp dalam 1×24 jam.");
+    } catch (Throwable $e) {
+        set_flash('Gagal mengirim pengajuan adopsi. Silakan coba beberapa saat lagi.', 'error');
+    }
+
+    // Redirect (PRG Pattern) agar refresh halaman tidak mengirim ulang data form
+    header('Location: detail.php?id=' . $postPetId);
+    exit;
+}
+
+/* ==========================================================
+   3. AMBIL REKOMENDASI ANABUL LAINNYA & METADATA HALAMAN
+   ========================================================== */
+$otherPets = [];
+try {
+    $stmt = $conn->prepare(
+        "SELECT id, name, species, breed, age, gender, vaccinated, sterilized, tags, img
+         FROM pets
+         WHERE status = 'Tersedia' AND id != ?
+         ORDER BY id DESC
+         LIMIT 3"
+    );
+    $stmt->bind_param('i', $petId);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    while ($row = $res->fetch_assoc()) {
+        $otherPets[] = $row;
+    }
+    $stmt->close();
+} catch (Throwable $e) {
+    $otherPets = [];
+}
+
+$pendingCount = get_pending_count($conn);
+$flash        = get_flash();
+$adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php';
+$pageTitle    = $pet ? e($pet['name']) . ' — Detail Adopsi PawHome' : 'Anabul Tidak Ditemukan — PawHome';
+
+// Siapkan tag & estimasi biaya dasar untuk anabul terpilih
+$petTags = $pet ? array_values(array_filter(array_map('trim', explode(',', (string) $pet['tags'])))) : [];
+$estMonthly = ($pet && $pet['species'] === 'Anjing') ? 'Rp 505.000 / bulan' : 'Rp 385.000 / bulan';
+$cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
 ?>
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit <?= e($pet['name']) ?> — Panel Admin PawHome</title>
+    <title><?= $pageTitle ?></title>
 
     <!-- Sinkronisasi tema gelap/terang sebelum render -->
     <script>
@@ -192,16 +157,16 @@ $flash = get_flash();
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Stylesheet Liquid Glass PawHome -->
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- ==========================================
-         FLOATING ADMIN NAVBAR
+         FLOATING LIQUID GLASS NAVBAR
          ========================================== -->
     <header class="fixed top-4 inset-x-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
         <nav class="max-w-[1380px] mx-auto liquid-glass rounded-full px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 pointer-events-auto">
-            <a href="dashboard.php" class="flex items-center gap-2.5 pl-1 pr-2 group">
+            <a href="index.php" class="flex items-center gap-2.5 pl-1 pr-2 group text-left">
                 <div class="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-[#D47A42]/30 group-hover:scale-105 transition-transform">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <circle cx="7.5" cy="8.5" r="2"/>
@@ -211,17 +176,33 @@ $flash = get_flash();
                         <path d="M12 10.5c-3.1 0-5.4 2.5-5.4 5.1 0 1.8 1.3 2.9 3 2.9 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.7 0 3-1.1 3-2.9 0-2.6-2.3-5.1-5.4-5.1z"/>
                     </svg>
                 </div>
-                <div class="leading-tight">
-                    <span class="font-heading font-extrabold text-base sm:text-lg tracking-tight text-main block">Paw<span class="text-accent">Home</span></span>
-                    <span class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted hidden sm:block">Panel Admin</span>
-                </div>
+                <span class="font-heading font-extrabold text-lg tracking-tight text-main">Paw<span class="text-accent">Home</span></span>
             </a>
 
+            <!-- Center Desktop Navigation Track -->
+            <div id="mainNavTrack" data-active-page="katalog" class="nav-track hidden md:inline-flex">
+                <div id="mainNavSlider" class="liquid-slider"></div>
+                <a href="index.php" data-view="beranda" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Beranda</a>
+                <a href="index.php?view=katalog" data-view="katalog" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-bold text-white">Katalog</a>
+                <a href="index.php?view=panduan" data-view="panduan" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Panduan & Biaya</a>
+                <a href="index.php?view=rescue" data-view="rescue" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Lapor Rescue</a>
+            </div>
+
+            <!-- Right Actions -->
             <div class="flex items-center gap-2">
-                <a href="dashboard.php?tab=pets"
-                    class="btn-press glass-input px-3.5 sm:px-4 py-2 rounded-full text-xs font-heading font-bold text-main hover:text-accent hover:border-[#E58D54] inline-flex items-center gap-1.5">
-                    <span>←</span>
-                    <span>Kembali ke Dashboard</span>
+                <a href="<?= e($adminUrl) ?>"
+                    class="btn-press relative glass-input px-3.5 sm:px-4 py-2 rounded-full text-xs font-heading font-bold text-main hover:border-[#E58D54] flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span class="hidden sm:inline"><?= is_admin_logged_in() ? 'Dashboard Admin' : 'Admin' ?></span>
+                    <span class="sm:hidden">Admin</span>
+                    <?php if ($pendingCount > 0): ?>
+                        <span class="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center shadow tabular-nums">
+                            <?= $pendingCount ?>
+                        </span>
+                    <?php endif; ?>
                 </a>
 
                 <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Ganti Tema Terang/Gelap"
@@ -236,186 +217,320 @@ $flash = get_flash();
                 </button>
             </div>
         </nav>
+
+        <!-- Mobile Quick Nav -->
+        <div class="md:hidden mt-2 flex justify-center pointer-events-auto">
+            <div class="liquid-glass rounded-full p-1 inline-flex items-center gap-1">
+                <a href="index.php" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Beranda</a>
+                <a href="index.php?view=katalog" class="px-3 py-1.5 rounded-full text-xs font-heading font-bold bg-accent text-white">Katalog</a>
+                <a href="index.php?view=panduan" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Panduan</a>
+                <a href="index.php?view=rescue" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Rescue</a>
+            </div>
+        </div>
     </header>
 
     <!-- ==========================================
-         MAIN EDIT FORM CONTENT
+         MAIN CONTENT: DETAIL ANABUL & FORM ADOPSI
          ========================================== -->
-    <main class="flex-1 pt-28 sm:pt-32 pb-20 px-4 sm:px-6 lg:px-8 page-enter">
-        <div class="max-w-5xl mx-auto space-y-6">
+    <main class="flex-1 pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 page-enter">
+        <div class="max-w-[1380px] mx-auto space-y-12">
 
-            <!-- Page Heading -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div class="space-y-1">
-                    <span class="text-xs font-heading font-bold uppercase tracking-widest text-accent">Edit Profil #<?= (int) $pet['id'] ?></span>
-                    <h1 class="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-main">
-                        Edit Data <?= e($pet['name']) ?>
-                    </h1>
-                    <p class="text-xs sm:text-sm text-muted">Perbarui informasi profil, status medis, ketersediaan, atau ganti foto anabul.</p>
-                </div>
-                <a href="../detail.php?id=<?= (int) $pet['id'] ?>" target="_blank"
-                    class="btn-press glass-input px-4 py-2 rounded-full text-xs font-heading font-bold text-main hover:text-accent self-start sm:self-auto">
-                    Lihat Halaman Publik ↗
+            <!-- Back Link -->
+            <div>
+                <a href="index.php?view=katalog"
+                    class="btn-press inline-flex items-center gap-2 liquid-glass px-4 py-2 rounded-full text-xs sm:text-sm font-heading font-bold text-main hover:text-accent">
+                    <span>←</span>
+                    <span>Kembali ke Katalog</span>
                 </a>
             </div>
 
-            <!-- Error Alert -->
-            <?php if ($errorMsg !== ''): ?>
-                <div role="alert" class="rounded-2xl px-5 py-3.5 bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-medium flex items-start gap-2.5">
-                    <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path stroke-linecap="round" d="M12 8v4m0 4h.01"/>
-                    </svg>
-                    <span><?= e($errorMsg) ?></span>
-                </div>
+            <?php if (!$pet): ?>
+                <!-- Empty / Not Found State -->
+                <section class="liquid-glass rounded-[32px] p-10 sm:p-14 text-center max-w-2xl mx-auto space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-accent-soft text-accent mx-auto flex items-center justify-center">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                        </svg>
+                    </div>
+                    <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-main">Anabul Tidak Ditemukan</h1>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Data anabul yang kamu cari mungkin sudah dihapus atau tautannya kurang tepat. Yuk lihat sahabat lain yang masih menunggu di katalog.
+                    </p>
+                    <div class="pt-2">
+                        <a href="index.php?view=katalog" class="btn-press inline-flex items-center gap-2 bg-accent text-white font-heading font-bold text-sm px-6 py-3 rounded-full shadow-lg shadow-[#D47A42]/25">
+                            <span>Jelajahi Katalog Anabul</span>
+                            <span>→</span>
+                        </a>
+                    </div>
+                </section>
+            <?php else: ?>
+                <!-- Unified 2-Column Detail & Adoption Section -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- Left Column: Visual Portrait + Full Medical & Personality Profile -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="liquid-glass rounded-[32px] overflow-hidden">
+                            <!-- Hero Photo -->
+                            <div class="relative h-72 sm:h-[420px] overflow-hidden">
+                                <img src="<?= e(resolve_pet_img($pet['img'])) ?>"
+                                     onerror="this.src='https://placehold.co/800x600/2A1E17/E58D54?text=<?= urlencode($pet['name']) ?>'"
+                                     alt="<?= e($pet['name']) ?>"
+                                     class="w-full h-full object-cover object-center">
+                                <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none"></div>
+
+                                <!-- Status Badge -->
+                                <div class="absolute top-4 left-4 flex items-center gap-2">
+                                    <span class="px-3.5 py-1.5 rounded-full text-xs font-heading font-bold backdrop-blur-md border <?= $pet['status'] === 'Tersedia' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-black/55 text-white/90 border-white/20' ?>">
+                                        <?= $pet['status'] === 'Tersedia' ? '● Siap Diadopsi' : '✓ Sudah Diadopsi' ?>
+                                    </span>
+                                    <span class="px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-xs font-heading font-bold text-white">
+                                        <?= e($pet['species']) ?>
+                                    </span>
+                                </div>
+
+                                <!-- Name & Breed Overlay -->
+                                <div class="absolute inset-x-6 bottom-5 flex flex-wrap items-end justify-between gap-3">
+                                    <div>
+                                        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight"><?= e($pet['name']) ?></h1>
+                                        <p class="text-sm text-white/85 mt-0.5"><?= e($pet['breed']) ?> • <?= e($pet['gender']) ?></p>
+                                    </div>
+                                    <span class="px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-heading font-bold text-white">
+                                        Umur <?= e($pet['age']) ?>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Profile Details Body -->
+                            <div class="p-6 sm:p-8 space-y-6">
+                                <!-- Quick Spec Grid -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <div class="glass-input rounded-2xl p-3.5">
+                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Gender</p>
+                                        <p class="font-heading font-bold text-sm text-main mt-1">
+                                            <?= $pet['gender'] === 'Betina' ? '♀ Betina' : '♂ Jantan' ?>
+                                        </p>
+                                    </div>
+                                    <div class="glass-input rounded-2xl p-3.5">
+                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Vaksinasi</p>
+                                        <p class="font-heading font-bold text-sm mt-1 <?= $pet['vaccinated'] ? 'text-emerald-400' : 'text-muted' ?>">
+                                            <?= $pet['vaccinated'] ? '✓ Sudah Vaksin' : 'Belum Vaksin' ?>
+                                        </p>
+                                    </div>
+                                    <div class="glass-input rounded-2xl p-3.5">
+                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Sterilisasi</p>
+                                        <p class="font-heading font-bold text-sm mt-1 <?= $pet['sterilized'] ? 'text-accent' : 'text-muted' ?>">
+                                            <?= $pet['sterilized'] ? '✓ Sudah Steril' : 'Belum Steril' ?>
+                                        </p>
+                                    </div>
+                                    <div class="glass-input rounded-2xl p-3.5">
+                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Est. Biaya</p>
+                                        <p class="font-heading font-bold text-xs sm:text-sm text-main mt-1 tabular-nums"><?= e($estMonthly) ?></p>
+                                    </div>
+                                </div>
+
+                                <!-- Bio Story -->
+                                <div class="pl-4 border-l-2 border-[#E58D54] space-y-2">
+                                    <h2 class="font-heading text-xs font-extrabold uppercase tracking-widest text-accent">Tentang <?= e($pet['name']) ?></h2>
+                                    <p class="text-sm sm:text-base text-main leading-relaxed">
+                                        <?= nl2br(e($pet['bio'])) ?>
+                                    </p>
+                                </div>
+
+                                <!-- Personality Tags -->
+                                <?php if (!empty($petTags)): ?>
+                                    <div class="space-y-2.5">
+                                        <p class="text-[11px] font-heading font-bold uppercase tracking-wider text-muted">Karakter & Kebiasaan</p>
+                                        <div class="flex flex-wrap gap-2">
+                                            <?php foreach ($petTags as $tag): ?>
+                                                <span class="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-heading font-semibold">
+                                                    #<?= e($tag) ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- Helpful Link to Cost Calculator -->
+                                <div class="glass-input rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="space-y-0.5">
+                                        <p class="font-heading font-bold text-xs sm:text-sm text-main">Ingin hitung rincian pakan & perawatan bulanan?</p>
+                                        <p class="text-xs text-muted">Sesuaikan dengan kualitas pakan dan frekuensi grooming pilihanmu.</p>
+                                    </div>
+                                    <a href="index.php?view=panduan" class="btn-press shrink-0 px-4 py-2 rounded-full bg-accent-soft text-accent font-heading font-bold text-xs hover:brightness-110 text-center">
+                                        Buka Kalkulator →
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Adoption Application Form (Sticky) -->
+                    <aside class="lg:col-span-5 lg:sticky lg:top-28">
+                        <div class="liquid-glass rounded-[32px] p-6 sm:p-8 space-y-6">
+                            <?php if ($pet['status'] !== 'Tersedia'): ?>
+                                <div class="text-center py-6 space-y-4">
+                                    <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-400 mx-auto flex items-center justify-center">
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    </div>
+                                    <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-main">
+                                        <?= e($pet['name']) ?> Sudah Menemukan Rumah!
+                                    </h2>
+                                    <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                        Terima kasih atas antusiasmemu. Masih banyak sahabat lain di PawHome yang menunggu keluarga hangat sepertimu.
+                                    </p>
+                                    <a href="index.php?view=katalog" class="btn-press inline-flex items-center justify-center gap-2 w-full bg-accent text-white font-heading font-bold text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25">
+                                        <span>Lihat Anabul Lainnya</span>
+                                        <span>→</span>
+                                    </a>
+                                </div>
+                            <?php else: ?>
+                                <div class="space-y-1.5">
+                                    <span class="text-[11px] font-heading font-bold uppercase tracking-widest text-accent">Formulir Adopsi Gratis</span>
+                                    <h2 class="font-heading text-2xl font-extrabold text-main">Ajukan Adopsi <?= e($pet['name']) ?></h2>
+                                    <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                        Isi data singkat di bawah ini. Relawan PawHome akan menghubungimu lewat WhatsApp dalam 1×24 jam untuk sesi kenalan.
+                                    </p>
+                                </div>
+
+                                <form method="POST" action="detail.php?id=<?= (int) $pet['id'] ?>" class="space-y-4">
+                                    <input type="hidden" name="action" value="adopt">
+                                    <input type="hidden" name="pet_id" value="<?= (int) $pet['id'] ?>">
+
+                                    <div>
+                                        <label for="adoptName" class="block text-xs font-semibold text-muted mb-1.5">Nama Lengkap</label>
+                                        <input id="adoptName" name="adopter" required type="text" placeholder="Nama lengkap kamu"
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                    </div>
+
+                                    <div>
+                                        <label for="adoptPhone" class="block text-xs font-semibold text-muted mb-1.5">Nomor WhatsApp Aktif</label>
+                                        <input id="adoptPhone" name="phone" required type="tel" placeholder="08xxxxxxxxxx"
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                    </div>
+
+                                    <div>
+                                        <label for="adoptResidence" class="block text-xs font-semibold text-muted mb-1.5">Tempat Tinggal Saat Ini</label>
+                                        <select id="adoptResidence" name="residence" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                            <option value="Rumah Pribadi">Tinggal di Rumah Pribadi</option>
+                                            <option value="Kos Pet-Friendly">Tinggal di Kos Pet-Friendly</option>
+                                            <option value="Apartemen">Tinggal di Apartemen</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="adoptReason" class="block text-xs font-semibold text-muted mb-1.5">Alasan & Kesiapan Merawat</label>
+                                        <textarea id="adoptReason" name="reason" rows="3" required
+                                            placeholder="Ceritakan singkat lingkungan tempat tinggal dan alasan ingin mengadopsi <?= e($pet['name']) ?>..."
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm"></textarea>
+                                    </div>
+
+                                    <label class="flex items-start gap-2.5 text-xs text-muted cursor-pointer pt-1">
+                                        <input type="checkbox" required class="mt-0.5 accent-[#E58D54] rounded cursor-pointer">
+                                        <span>Saya berkomitmen merawat <?= e($pet['name']) ?> dengan penuh kasih sayang, menyediakan pakan & kesehatan rutin, serta tidak memperjualbelikannya.</span>
+                                    </label>
+
+                                    <button type="submit"
+                                        class="btn-press w-full bg-accent text-white font-heading font-bold text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25">
+                                        Kirim Pengajuan Adopsi
+                                    </button>
+                                </form>
+
+                                <div class="pt-2 border-t border-[var(--glass-border-subtle)] flex items-center gap-2.5 text-[11px] text-muted">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                    </svg>
+                                    <span>Adopsi di PawHome <strong>gratis tanpa biaya pembelian</strong>.</span>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </aside>
+                </section>
             <?php endif; ?>
 
-            <!-- Form Card (2 Columns: Fields Left, Live Photo Preview Right) -->
-            <form method="POST" action="edit_hewan.php?id=<?= (int) $pet['id'] ?>" enctype="multipart/form-data"
-                class="liquid-glass rounded-[32px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <input type="hidden" name="pet_id" value="<?= (int) $pet['id'] ?>">
-
-                <!-- Left Column: Main Pet Spec Inputs -->
-                <div class="lg:col-span-7 space-y-5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- ==========================================
+                 REKOMENDASI ANABUL LAINNYA
+                 ========================================== -->
+            <?php if (!empty($otherPets)): ?>
+                <section class="pt-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                         <div>
-                            <label for="petName" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Nama Anabul *</label>
-                            <input id="petName" name="name" type="text" required value="<?= e($form['name']) ?>"
-                                placeholder="Misal: Mochi"
-                                class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                            <h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Anabul Lain yang Menunggu</h2>
+                            <p class="text-sm text-muted mt-1">Kenalan juga dengan sahabat lain yang siap diajak pulang.</p>
                         </div>
-                        <div>
-                            <label for="petSpecies" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Jenis Hewan *</label>
-                            <select id="petSpecies" name="species" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
-                                <option value="Kucing" <?= $form['species'] === 'Kucing' ? 'selected' : '' ?>>Kucing</option>
-                                <option value="Anjing" <?= $form['species'] === 'Anjing' ? 'selected' : '' ?>>Anjing</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="petBreed" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Ras *</label>
-                            <input id="petBreed" name="breed" type="text" required value="<?= e($form['breed']) ?>"
-                                placeholder="Misal: Domestik Calico"
-                                class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
-                        </div>
-                        <div>
-                            <label for="petAge" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Umur *</label>
-                            <input id="petAge" name="age" type="text" required value="<?= e($form['age']) ?>"
-                                placeholder="Misal: 8 Bulan"
-                                class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="petGender" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Gender</label>
-                            <select id="petGender" name="gender" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
-                                <option value="Betina" <?= $form['gender'] === 'Betina' ? 'selected' : '' ?>>Betina</option>
-                                <option value="Jantan" <?= $form['gender'] === 'Jantan' ? 'selected' : '' ?>>Jantan</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="petStatus" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Status Ketersediaan</label>
-                            <select id="petStatus" name="status" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
-                                <option value="Tersedia" <?= $form['status'] === 'Tersedia' ? 'selected' : '' ?>>Tersedia</option>
-                                <option value="Diadopsi" <?= $form['status'] === 'Diadopsi' ? 'selected' : '' ?>>Diadopsi</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="petTags" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Tag Kepribadian (pisahkan dengan koma)</label>
-                        <input id="petTags" name="tags" type="text" value="<?= e($form['tags']) ?>"
-                            placeholder="Misal: Manja, Kalem, CocokDiKos"
-                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
-                        <p class="text-[11px] text-muted mt-1.5">Tag membantu fitur pencarian dan Quiz Jodoh Anabul mencocokkan profil.</p>
-                    </div>
-
-                    <div>
-                        <label for="petBio" class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-1.5">Cerita & Deskripsi Singkat *</label>
-                        <textarea id="petBio" name="bio" rows="4" required
-                            placeholder="Ceritakan kebiasaan, sifat, dan hal favorit anabul ini..."
-                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm"><?= e($form['bio']) ?></textarea>
-                    </div>
-
-                    <!-- Medical Checkboxes -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <label class="glass-input rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer">
-                            <div>
-                                <p class="font-heading font-bold text-xs sm:text-sm text-main">Sudah Vaksin</p>
-                                <p class="text-[11px] text-muted">Tampilkan lencana vaksinasi</p>
-                            </div>
-                            <input type="checkbox" name="vaccinated" value="1" <?= $form['vaccinated'] ? 'checked' : '' ?>
-                                class="w-5 h-5 accent-[#E58D54] rounded cursor-pointer">
-                        </label>
-
-                        <label class="glass-input rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer">
-                            <div>
-                                <p class="font-heading font-bold text-xs sm:text-sm text-main">Sudah Steril</p>
-                                <p class="text-[11px] text-muted">Tampilkan lencana sterilisasi</p>
-                            </div>
-                            <input type="checkbox" name="sterilized" value="1" <?= $form['sterilized'] ? 'checked' : '' ?>
-                                class="w-5 h-5 accent-[#E58D54] rounded cursor-pointer">
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Right Column: Photo Upload + Live Preview -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="glass-input rounded-3xl p-4 sm:p-5 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <p class="text-xs font-heading font-bold uppercase tracking-wider text-muted">Foto Saat Ini / Pratinjau</p>
-                            <span class="text-[11px] text-accent font-semibold">Opsional diganti</span>
-                        </div>
-
-                        <div class="relative h-60 rounded-2xl overflow-hidden border border-[var(--glass-border-subtle)] bg-black/20">
-                            <img id="petImgPreview"
-                                 src="<?= e($previewImgSrc) ?>"
-                                 onerror="this.src='https://placehold.co/600x480/2A1E17/E58D54?text=Preview+Foto'"
-                                 alt="Pratinjau Foto <?= e($form['name']) ?>"
-                                 class="w-full h-full object-cover object-center">
-                        </div>
-
-                        <div class="space-y-3">
-                            <div>
-                                <label for="petImgFile" class="block text-xs font-semibold text-main mb-1.5">Unggah Foto Baru (Opsional)</label>
-                                <input id="petImgFile" name="pet_img_file" type="file" accept=".jpg,.jpeg,.png,.webp"
-                                    class="glass-input glass-file-input w-full px-3 py-2.5 rounded-2xl text-xs text-muted">
-                                <p class="text-[11px] text-muted mt-1">Biarkan kosong jika tidak ingin mengganti foto yang sekarang.</p>
-                            </div>
-
-                            <div class="flex items-center gap-3 text-[11px] text-muted">
-                                <span class="flex-1 h-px bg-[var(--glass-border-subtle)]"></span>
-                                <span>atau ganti lewat URL</span>
-                                <span class="flex-1 h-px bg-[var(--glass-border-subtle)]"></span>
-                            </div>
-
-                            <div>
-                                <label for="petImgUrl" class="block text-xs font-semibold text-main mb-1.5">Tautan URL Foto</label>
-                                <input id="petImgUrl" name="img_url" type="url" value="<?= e($form['img_url']) ?>"
-                                    placeholder="https://images.unsplash.com/..."
-                                    class="glass-input w-full px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Submit & Cancel Buttons -->
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                        <a href="dashboard.php?tab=pets"
-                            class="btn-press glass-input px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-heading font-bold text-main text-center">
-                            Batal
+                        <a href="index.php?view=katalog" class="text-xs sm:text-sm font-heading font-bold text-accent hover:underline">
+                            Lihat Semua Katalog →
                         </a>
-                        <button type="submit"
-                            class="btn-press flex-1 bg-accent text-white font-heading font-bold text-xs sm:text-sm py-3.5 px-6 rounded-2xl shadow-lg shadow-[#D47A42]/25">
-                            Simpan Perubahan ✓
-                        </button>
                     </div>
-                </div>
-            </form>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <?php foreach ($otherPets as $idx => $op):
+                            $accent = $cardAccents[$idx % count($cardAccents)];
+                            $opTags = array_values(array_filter(array_map('trim', explode(',', (string) $op['tags']))));
+                        ?>
+                            <article class="pet-card rounded-[28px] overflow-hidden flex flex-col">
+                                <div class="relative h-56 overflow-hidden">
+                                    <div class="absolute -top-12 -left-10 w-72 h-72 rounded-full opacity-95" style="background: <?= $accent ?>;"></div>
+                                    <img src="<?= e(resolve_pet_img($op['img'])) ?>"
+                                         onerror="this.src='https://placehold.co/600x480/2A1E17/E58D54?text=<?= urlencode($op['name']) ?>'"
+                                         alt="<?= e($op['name']) ?>"
+                                         class="relative z-10 w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105">
+                                    <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent z-20 pointer-events-none"></div>
+                                    <div class="absolute inset-x-4 bottom-3.5 z-30 flex items-end justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <h3 class="font-heading text-xl font-extrabold text-white leading-tight truncate"><?= e($op['name']) ?></h3>
+                                            <p class="text-xs text-white/80 truncate"><?= e($op['breed']) ?></p>
+                                        </div>
+                                        <span class="shrink-0 text-xs font-heading font-bold text-white/95 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+                                            <?= e($op['age']) ?>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                    <div class="pl-3.5 border-l-2 space-y-2" style="border-color: <?= $accent ?>;">
+                                        <div class="flex items-center gap-3 text-xs text-muted">
+                                            <span><?= e($op['species']) ?></span>
+                                            <span>•</span>
+                                            <span><?= e($op['gender']) ?></span>
+                                            <span>•</span>
+                                            <span class="<?= $op['vaccinated'] ? 'text-emerald-400 font-semibold' : '' ?>">
+                                                <?= $op['vaccinated'] ? 'Vaksin' : 'Belum Vaksin' ?>
+                                            </span>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <?php foreach ($opTags as $t): ?>
+                                                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-accent-soft text-accent">#<?= e($t) ?></span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+
+                                    <a href="detail.php?id=<?= (int) $op['id'] ?>"
+                                        class="btn-press w-full bg-accent text-white font-heading font-bold text-xs sm:text-sm py-3 rounded-2xl shadow-md shadow-[#D47A42]/20 text-center block">
+                                        Lihat Detail & Adopsi
+                                    </a>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
         </div>
     </main>
+
+    <!-- ==========================================
+         CAPSULE FOOTER
+         ========================================== -->
+    <footer class="px-4 sm:px-6 lg:px-8 pb-8 pt-6 mt-auto">
+        <div class="max-w-[1380px] mx-auto liquid-glass rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 font-heading font-bold text-main">
+                <span>Paw<span class="text-accent">Home</span> — Adopsi Hewan Peliharaan</span>
+            </div>
+            <p class="text-muted text-xs">© 2026 Proyek Pemrograman Web Dasar</p>
+        </div>
+    </footer>
 
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 liquid-glass-strong px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-heading font-semibold text-main shadow-2xl translate-y-20 opacity-0 pointer-events-none transition-all duration-300"></div>
@@ -423,6 +538,6 @@ $flash = get_flash();
     <script>
         window.PAWHOME_FLASH = <?= json_encode($flash, JSON_UNESCAPED_UNICODE) ?>;
     </script>
-    <script src="../assets/js/app.js"></script>
+    <script src="assets/js/app.js"></script>
 </body>
 </html>

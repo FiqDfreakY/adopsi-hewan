@@ -1,7 +1,8 @@
 <?php
 /**
  * ==========================================================
- * PAWHOME — HALAMAN UTAMA (BERANDA, KATALOG & LAPOR RESCUE)
+ * PAWHOME — HALAMAN UTAMA (BERANDA, KATALOG, PANDUAN & RESCUE)
+ * Lokasi file: index.php
  * Proyek Pemrograman Web Dasar
  * ==========================================================
  */
@@ -22,6 +23,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $condition = trim($_POST['condition_label'] ?? 'Luka / Sakit');
         $location  = trim($_POST['location'] ?? '');
         $notes     = trim($_POST['notes'] ?? '');
+
+        $allowedConditions = [
+            'Luka / Sakit',
+            'Anak Hewan Sendirian',
+            'Terlantar / Butuh Rumah',
+        ];
+        if (!in_array($condition, $allowedConditions, true)) {
+            $condition = 'Luka / Sakit';
+        }
 
         if ($reporter !== '' && $phone !== '' && $location !== '' && $notes !== '') {
             try {
@@ -77,50 +87,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 /* ==========================================================
    2. AMBIL DATA KATALOG HEWAN & LAPORAN RESCUE DARI MYSQL
    ========================================================== */
-$allowedViews = ['beranda', 'katalog', 'rescue'];
+$allowedViews  = ['beranda', 'katalog', 'panduan', 'rescue'];
 $requestedView = $_GET['view'] ?? 'beranda';
-$initialView = in_array($requestedView, $allowedViews, true) ? $requestedView : 'beranda';
+$initialView   = in_array($requestedView, $allowedViews, true) ? $requestedView : 'beranda';
 
-// Data anabul yang masih tersedia untuk katalog, preview, quiz & compare mode
 $petsData = [];
 try {
-    $petResult = $conn->query(
-        "SELECT id, name, species, breed, age, gender, vaccinated, sterilized, tags, bio, img
+    $resPets = $conn->query(
+        "SELECT id, name, species, breed, age, gender, vaccinated, sterilized, tags, bio, img, status
          FROM pets
          WHERE status = 'Tersedia'
          ORDER BY id DESC"
     );
-    while ($row = $petResult->fetch_assoc()) {
-        $tagsArr = array_values(array_filter(array_map('trim', explode(',', (string) $row['tags']))));
+    while ($row = $resPets->fetch_assoc()) {
+        $tagsArray = array_values(array_filter(array_map('trim', explode(',', (string) $row['tags']))));
         $petsData[] = [
             'id'         => (int) $row['id'],
-            'name'       => $row['name'],
-            'species'    => $row['species'],
-            'breed'      => $row['breed'],
-            'age'        => $row['age'],
-            'gender'     => $row['gender'],
-            'vaccinated' => (bool) $row['vaccinated'],
-            'sterilized' => (bool) $row['sterilized'],
-            'tags'       => $tagsArr,
-            'bio'        => $row['bio'],
+            'name'       => (string) $row['name'],
+            'species'    => (string) $row['species'],
+            'breed'      => (string) $row['breed'],
+            'age'        => (string) $row['age'],
+            'gender'     => (string) $row['gender'],
+            'vaccinated' => ((int) $row['vaccinated']) === 1,
+            'sterilized' => ((int) $row['sterilized']) === 1,
+            'tags'       => $tagsArray,
+            'bio'        => (string) $row['bio'],
             'img'        => resolve_pet_img($row['img']),
+            'status'     => (string) $row['status'],
         ];
     }
 } catch (Throwable $e) {
     $petsData = [];
 }
 
-// Data laporan rescue terbaru untuk Live Feed
 $rescueReports = [];
 try {
-    $resResult = $conn->query(
+    $resRescues = $conn->query(
         "SELECT id, reporter, phone, species, condition_label, location, notes, status, created_at
          FROM rescue_reports
          ORDER BY created_at DESC
          LIMIT 20"
     );
-    while ($r = $resResult->fetch_assoc()) {
-        $rescueReports[] = $r;
+    while ($row = $resRescues->fetch_assoc()) {
+        $rescueReports[] = $row;
     }
 } catch (Throwable $e) {
     $rescueReports = [];
@@ -137,7 +146,10 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PawHome — Adopsi Hewan Peliharaan</title>
 
-    <!-- Sinkronisasi tema gelap/terang sebelum halaman dirender agar bebas kedip -->
+    <!-- Favicon Logo Tapak Kaki PawHome -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EA965E%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D47A42%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22%23FFFFFF%22%20transform%3D%22translate(8%2C8)%20scale(2)%22%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.5%22%20r%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212.5%22%20r%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M12%2010.5c-3.1%200-5.4%202.5-5.4%205.1%200%201.8%201.3%202.9%203%202.9%201%200%201.7-.4%202.4-.4s1.4.4%202.4.4c1.7%200%203-1.1%203-2.9%200-2.6-2.3-5.1-5.4-5.1z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+
+    <!-- Sinkronisasi tema gelap/terang sebelum render agar bebas kedip -->
     <script>
         (function () {
             try {
@@ -172,7 +184,7 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
     <!-- Stylesheet Liquid Glass PawHome -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body data-initial-view="<?= e($initialView) ?>" class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-initial-view="<?= e($initialView) ?>">
 
     <!-- ==========================================
          FLOATING LIQUID GLASS NAVBAR
@@ -194,8 +206,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
             </button>
 
             <!-- Center Desktop Navigation Track -->
-            <div id="mainNavTrack" data-active-page="<?= e($initialView) ?>" class="nav-track hidden md:inline-flex">
-                <div id="mainNavSlider" class="liquid-slider"></div>
+            <div id="mainNavTrack" data-active-page="<?= e($initialView) ?>" class="nav-track pill-track is-initializing hidden md:inline-flex">
+                <div id="mainNavSlider" class="liquid-slider" style="opacity:0;"></div>
                 <button type="button" data-view="beranda" onclick="switchView('beranda')"
                     class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading <?= $initialView === 'beranda' ? 'font-bold text-white' : 'font-semibold text-muted hover:text-main' ?>">
                     Beranda
@@ -204,10 +216,10 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                     class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading <?= $initialView === 'katalog' ? 'font-bold text-white' : 'font-semibold text-muted hover:text-main' ?>">
                     Katalog
                 </button>
-                <a href="panduan.php" data-view="panduan"
-                    class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">
+                <button type="button" data-view="panduan" onclick="switchView('panduan')"
+                    class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading <?= $initialView === 'panduan' ? 'font-bold text-white' : 'font-semibold text-muted hover:text-main' ?>">
                     Panduan & Biaya
-                </a>
+                </button>
                 <button type="button" data-view="rescue" onclick="switchView('rescue')"
                     class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading <?= $initialView === 'rescue' ? 'font-bold text-white' : 'font-semibold text-muted hover:text-main' ?>">
                     Lapor Rescue
@@ -251,8 +263,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                     class="mobile-nav-btn px-3 py-1.5 rounded-full text-xs font-heading <?= $initialView === 'beranda' ? 'font-bold bg-accent text-white' : 'font-semibold text-muted' ?>">Beranda</button>
                 <button type="button" data-mobile-view="katalog" onclick="switchView('katalog')"
                     class="mobile-nav-btn px-3 py-1.5 rounded-full text-xs font-heading <?= $initialView === 'katalog' ? 'font-bold bg-accent text-white' : 'font-semibold text-muted' ?>">Katalog</button>
-                <a href="panduan.php"
-                    class="mobile-nav-btn px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Panduan</a>
+                <button type="button" data-mobile-view="panduan" onclick="switchView('panduan')"
+                    class="mobile-nav-btn px-3 py-1.5 rounded-full text-xs font-heading <?= $initialView === 'panduan' ? 'font-bold bg-accent text-white' : 'font-semibold text-muted' ?>">Panduan</button>
                 <button type="button" data-mobile-view="rescue" onclick="switchView('rescue')"
                     class="mobile-nav-btn px-3 py-1.5 rounded-full text-xs font-heading <?= $initialView === 'rescue' ? 'font-bold bg-accent text-white' : 'font-semibold text-muted' ?>">Rescue</button>
             </div>
@@ -262,7 +274,7 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
     <!-- ==========================================
          MAIN CONTENT VIEWS
          ========================================== -->
-    <main class="flex-1">
+    <main class="flex-1 page-enter">
 
         <!-- ======================================
              VIEW 0: BERANDA
@@ -286,10 +298,10 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                                     <span>Jelajahi Katalog</span>
                                     <span>→</span>
                                 </button>
-                                <a href="panduan.php"
+                                <button type="button" onclick="switchView('panduan')"
                                     class="btn-press liquid-glass text-main hover:text-accent font-heading font-bold text-sm px-6 py-3.5 rounded-full">
                                     Hitung Estimasi Biaya
-                                </a>
+                                </button>
                             </div>
                         </div>
 
@@ -428,7 +440,7 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                 </section>
             </div>
 
-            <!-- Highlight Preview: 3 Anabul Siap Adopsi -->
+            <!-- Highlight Preview: 3 Anabul Pilihan -->
             <section class="pt-6 pb-10 px-4 sm:px-6 lg:px-8">
                 <div class="max-w-[1380px] mx-auto">
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -445,14 +457,13 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                 </div>
             </section>
 
-            <!-- Quiz "Jodoh Anabul" (3 Klik Interaktif) -->
+            <!-- Quiz "Jodoh Anabul" -->
             <section class="pt-6 pb-8 px-4 sm:px-6 lg:px-8">
                 <div class="max-w-[1380px] mx-auto">
                     <div class="relative overflow-hidden liquid-glass rounded-[32px] p-6 sm:p-8 lg:p-10">
                         <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-15 blur-3xl" style="background: radial-gradient(circle, #E58D54 0%, transparent 70%);"></div>
 
                         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                            <!-- Left: 3 Questions -->
                             <div class="lg:col-span-6 space-y-6">
                                 <div class="space-y-2">
                                     <span class="inline-flex items-center gap-2 text-[11px] font-heading font-bold uppercase tracking-widest text-accent">
@@ -470,8 +481,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                                 <div class="space-y-4">
                                     <div>
                                         <label class="block text-[11px] font-heading font-bold uppercase tracking-wider text-muted mb-2">1. Pilih Jenis</label>
-                                        <div id="quizSpeciesTrack" class="pill-track !grid grid-cols-3 w-full">
-                                            <div id="quizSpeciesSlider" class="liquid-slider"></div>
+                                        <div id="quizSpeciesTrack" class="pill-track is-initializing !grid grid-cols-3 w-full">
+                                            <div id="quizSpeciesSlider" class="liquid-slider" style="opacity:0;"></div>
                                             <button type="button" data-qspecies="all" onclick="setQuizOption('species', 'all')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-bold text-white">Bebas</button>
                                             <button type="button" data-qspecies="Kucing" onclick="setQuizOption('species', 'Kucing')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-semibold text-muted hover:text-main">Kucing</button>
                                             <button type="button" data-qspecies="Anjing" onclick="setQuizOption('species', 'Anjing')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-semibold text-muted hover:text-main">Anjing</button>
@@ -480,8 +491,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
 
                                     <div>
                                         <label class="block text-[11px] font-heading font-bold uppercase tracking-wider text-muted mb-2">2. Hunianmu Saat Ini</label>
-                                        <div id="quizHomeTrack" class="pill-track !grid grid-cols-3 w-full">
-                                            <div id="quizHomeSlider" class="liquid-slider"></div>
+                                        <div id="quizHomeTrack" class="pill-track is-initializing !grid grid-cols-3 w-full">
+                                            <div id="quizHomeSlider" class="liquid-slider" style="opacity:0;"></div>
                                             <button type="button" data-qhome="kos" onclick="setQuizOption('home', 'kos')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-bold text-white">Kos / Apt</button>
                                             <button type="button" data-qhome="rumah" onclick="setQuizOption('home', 'rumah')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-semibold text-muted hover:text-main">Rumah</button>
                                             <button type="button" data-qhome="halaman" onclick="setQuizOption('home', 'halaman')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-semibold text-muted hover:text-main">Ada Halaman</button>
@@ -490,8 +501,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
 
                                     <div>
                                         <label class="block text-[11px] font-heading font-bold uppercase tracking-wider text-muted mb-2">3. Karakter yang Dicari</label>
-                                        <div id="quizVibeTrack" class="pill-track !grid grid-cols-3 w-full">
-                                            <div id="quizVibeSlider" class="liquid-slider"></div>
+                                        <div id="quizVibeTrack" class="pill-track is-initializing !grid grid-cols-3 w-full">
+                                            <div id="quizVibeSlider" class="liquid-slider" style="opacity:0;"></div>
                                             <button type="button" data-qvibe="kalem" onclick="setQuizOption('vibe', 'kalem')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-bold text-white">Kalem & Manja</button>
                                             <button type="button" data-qvibe="aktif" onclick="setQuizOption('vibe', 'aktif')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-semibold text-muted hover:text-main">Aktif & Ceria</button>
                                             <button type="button" data-qvibe="pemula" onclick="setQuizOption('vibe', 'pemula')" class="pill-tab-btn py-2.5 px-2 text-xs font-heading font-semibold text-muted hover:text-main">Ramah Pemula</button>
@@ -500,7 +511,6 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                                 </div>
                             </div>
 
-                            <!-- Right: Matched Pet Recommendation -->
                             <div class="lg:col-span-6">
                                 <div id="quizResultCard" class="quiz-result-swap glass-input rounded-[26px] p-5 sm:p-6"></div>
                             </div>
@@ -582,7 +592,7 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                                     </div>
                                 </div>
                                 <h3 class="font-heading font-bold text-base text-main">Isi Form Adopsi</h3>
-                                <p class="text-xs text-muted leading-relaxed">Lengkapi data singkat, nomor WhatsApp, dan kesiapan merawat melalui halaman detail anabul.</p>
+                                <p class="text-xs text-muted leading-relaxed">Lengkapi data singkat, nomor WhatsApp, dan kesiapan merawat melalui tombol adopsi.</p>
                             </div>
                             <div></div>
                             <div data-step="4" class="roadmap-card liquid-glass rounded-3xl p-5 space-y-2.5">
@@ -627,8 +637,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                 </div>
             </section>
 
-            <!-- Success Stories / Testimonial Carousel -->
-            <section class="pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <!-- Cerita Hangat / Testimoni -->
+            <section class="pt-20 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-8">
                 <div class="max-w-[1380px] mx-auto">
                     <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
                         <h2 class="font-heading text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight leading-tight text-main">
@@ -650,12 +660,16 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                             </h3>
                             <div class="flex items-center gap-3 pt-2">
                                 <button type="button" onclick="scrollTestimonials(-1)" aria-label="Testimoni sebelumnya"
-                                    class="btn-press w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-main hover:text-accent">←</button>
+                                    class="btn-press w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-main hover:text-accent">
+                                    ←
+                                </button>
                                 <div class="flex-1 h-1 rounded-full bg-accent-soft overflow-hidden">
                                     <div id="testimonialProgress" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 35%;"></div>
                                 </div>
                                 <button type="button" onclick="scrollTestimonials(1)" aria-label="Testimoni berikutnya"
-                                    class="btn-press w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-main hover:text-accent">→</button>
+                                    class="btn-press w-9 h-9 rounded-full liquid-glass flex items-center justify-center text-main hover:text-accent">
+                                    →
+                                </button>
                             </div>
                         </div>
 
@@ -739,7 +753,7 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                 </div>
             </section>
 
-            <!-- Banner: Belum Bisa Adopsi? Tetap Bisa Ikut Bantu -->
+            <!-- Banner: Belum Bisa Adopsi? Tetap Bisa Bantu -->
             <section class="pt-4 pb-16 px-4 sm:px-6 lg:px-8">
                 <div class="max-w-[1380px] mx-auto">
                     <div class="relative overflow-hidden liquid-glass rounded-[32px] p-7 sm:p-10 lg:p-12">
@@ -889,7 +903,260 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
         </div>
 
         <!-- ======================================
-             VIEW 2: LAPOR HEWAN TERLANTAR (RESCUE)
+             VIEW 2: PANDUAN & ESTIMASI BIAYA (INSTAN)
+             ====================================== -->
+        <div id="view-panduan" class="view-panel <?= $initialView !== 'panduan' ? 'hidden-view' : '' ?> pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-[1380px] mx-auto space-y-16 lg:space-y-20">
+                <!-- 1. Kalkulator Estimasi Biaya Bulanan -->
+                <section class="space-y-10">
+                    <div class="text-center max-w-2xl mx-auto space-y-3">
+                        <h2 class="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-main">
+                            Kalkulator Estimasi Biaya Bulanan
+                        </h2>
+                        <p class="text-sm sm:text-base text-muted">
+                            Rencanakan anggaran perawatan anabul sejak awal agar mereka selalu sehat, kenyang, dan bahagia.
+                        </p>
+                    </div>
+
+                    <div class="liquid-glass rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div>
+                                <label class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-2.5">Jenis Hewan</label>
+                                <div id="calcSpeciesTrack" class="pill-track is-initializing">
+                                    <div id="calcSpeciesSlider" class="liquid-slider" style="opacity:0;"></div>
+                                    <button type="button" data-species="Kucing" onclick="setCalcSpecies('Kucing')" class="pill-tab-btn px-6 py-2 text-xs sm:text-sm font-heading font-bold text-white">Kucing</button>
+                                    <button type="button" data-species="Anjing" onclick="setCalcSpecies('Anjing')" class="pill-tab-btn px-6 py-2 text-xs sm:text-sm font-heading font-semibold text-muted">Anjing</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-heading font-bold uppercase tracking-wider text-muted mb-2.5">Kualitas Pakan</label>
+                                <div id="calcTierTrack" class="pill-track is-initializing !grid grid-cols-3 w-full">
+                                    <div id="calcTierSlider" class="liquid-slider" style="opacity:0;"></div>
+                                    <button type="button" data-tier="ekonomis" onclick="setCalcTier('ekonomis')" class="pill-tab-btn py-2.5 px-3 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Ekonomis</button>
+                                    <button type="button" data-tier="menengah" onclick="setCalcTier('menengah')" class="pill-tab-btn py-2.5 px-3 text-xs sm:text-sm font-heading font-bold text-white">Menengah</button>
+                                    <button type="button" data-tier="premium" onclick="setCalcTier('premium')" class="pill-tab-btn py-2.5 px-3 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Premium</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-xs font-heading font-bold mb-2">
+                                    <span class="uppercase tracking-wider text-muted">Grooming / Mandi di Petshop</span>
+                                    <span id="groomLabel" class="px-2.5 py-1 rounded-full bg-accent-soft text-accent transition-all duration-300 tabular-nums">1× / bulan</span>
+                                </div>
+                                <div id="groomSliderWrap" class="groom-slider-wrap">
+                                    <div class="groom-slider-track">
+                                        <div id="groomSliderFill" class="groom-slider-fill" style="width: 33.33%;"></div>
+                                        <div id="groomSliderThumb" class="groom-slider-thumb" style="left: 33.33%;"></div>
+                                    </div>
+                                    <input id="groomRange" type="range" min="0" max="3" step="1" value="1"
+                                        oninput="renderCalculator()"
+                                        onpointerdown="document.getElementById('groomSliderWrap').classList.add('is-dragging')"
+                                        onpointerup="document.getElementById('groomSliderWrap').classList.remove('is-dragging')"
+                                        onpointercancel="document.getElementById('groomSliderWrap').classList.remove('is-dragging')"
+                                        class="groom-slider-native" aria-label="Frekuensi Grooming per Bulan">
+                                </div>
+                                <div class="flex items-center justify-between mt-1.5 text-[11px] font-heading font-semibold text-muted">
+                                    <button type="button" data-groom-step="0" onclick="setGroomStep(0)" class="groom-step-btn hover:text-main">Mandiri</button>
+                                    <button type="button" data-groom-step="1" onclick="setGroomStep(1)" class="groom-step-btn text-accent font-bold">1× / bln</button>
+                                    <button type="button" data-groom-step="2" onclick="setGroomStep(2)" class="groom-step-btn hover:text-main">2× / bln</button>
+                                    <button type="button" data-groom-step="3" onclick="setGroomStep(3)" class="groom-step-btn hover:text-main">3× / bln</button>
+                                </div>
+                            </div>
+
+                            <label class="flex items-center justify-between gap-4 glass-input p-4 rounded-2xl cursor-pointer">
+                                <div>
+                                    <p class="font-heading font-bold text-sm text-main">Tabungan Kesehatan & Vaksin</p>
+                                    <p class="text-xs text-muted">Disarankan Rp 75.000/bulan untuk dana darurat dokter hewan.</p>
+                                </div>
+                                <input id="vetFundCheck" type="checkbox" checked onchange="renderCalculator()" class="w-5 h-5 accent-[#E58D54] rounded cursor-pointer shrink-0">
+                            </label>
+                        </div>
+
+                        <div class="lg:col-span-5 glass-input rounded-3xl p-6 sm:p-7 space-y-5 lg:sticky lg:top-28">
+                            <div class="space-y-1.5 pb-4 border-b border-[var(--glass-border-subtle)]">
+                                <p class="text-[11px] font-heading font-bold uppercase tracking-widest text-muted">Estimasi Total / Bulan</p>
+                                <p id="calcTotalMonth" class="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-accent tabular-nums">Rp 385.000</p>
+                                <p id="calcTotalYear" class="text-xs text-muted tabular-nums">≈ Rp 4.620.000 / tahun</p>
+                            </div>
+
+                            <div class="space-y-3 text-xs sm:text-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">Pakan Bulanan</span>
+                                    <span id="breakFood" class="font-heading font-bold text-main tabular-nums">Rp 180.000</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="breakSupplyLabel" class="text-muted">Pasir & Kebersihan</span>
+                                    <span id="breakSupply" class="font-heading font-bold text-main tabular-nums">Rp 70.000</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">Grooming / Mandi</span>
+                                    <span id="breakGroom" class="font-heading font-bold text-main tabular-nums">Rp 60.000</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-muted">Dana Kesehatan</span>
+                                    <span id="breakVet" class="font-heading font-bold text-main tabular-nums">Rp 75.000</span>
+                                </div>
+                            </div>
+
+                            <p class="text-[11px] text-muted leading-relaxed pt-1">
+                                Angka di atas merupakan perkiraan rata-rata di wilayah Semarang. Biaya dapat berbeda sesuai kebutuhan dan ukuran anabul.
+                            </p>
+
+                            <button type="button" onclick="switchView('katalog')"
+                                class="btn-press w-full bg-accent text-white font-heading font-bold text-xs sm:text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25 flex items-center justify-center gap-2">
+                                <span>Pilih Anabul di Katalog</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Bekal Minggu Pertama -->
+                <section class="space-y-6">
+                    <div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Bekal Minggu Pertama</h2>
+                        <p class="text-sm text-muted mt-1">Tiga hal sederhana agar anabul cepat merasa aman di rumah barunya.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <article class="liquid-glass rounded-3xl p-6 space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1v-9.5z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-heading font-bold text-base text-main">Siapkan Sudut Tenang</h3>
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Berikan ruang khusus yang tidak bising lengkap dengan alas tidur, wadah makan–minum, serta litter box terpisah agar anabul tidak stres.
+                            </p>
+                        </article>
+
+                        <article class="liquid-glass rounded-3xl p-6 space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-heading font-bold text-base text-main">Transisi Pakan Bertahap</h3>
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Jika ingin mengganti merek pakan, campurkan pakan lama dan baru perlahan selama 5–7 hari supaya pencernaan anabul tetap sehat.
+                            </p>
+                        </article>
+
+                        <article class="liquid-glass rounded-3xl p-6 space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-heading font-bold text-base text-main">Jadwalkan Cek Kesehatan</h3>
+                            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                Catat jadwal vaksin lanjutan, obat cacing rutin tiap 3 bulan, dan steril di klinik hewan terdekat demi kesehatan jangka panjang.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- 3. FAQ Accordion (Exclusive Auto-Close) -->
+                <section class="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                    <div class="lg:col-span-4 space-y-3 text-center lg:text-left lg:sticky lg:top-28">
+                        <h2 class="font-heading text-2xl sm:text-3xl lg:text-[2.1rem] font-extrabold tracking-tight leading-tight text-main">
+                            Masih Ada yang<br class="hidden lg:block"> Bikin Penasaran?
+                        </h2>
+                        <p class="text-sm text-muted leading-relaxed max-w-md mx-auto lg:mx-0">
+                            Jawaban singkat seputar biaya adopsi, aturan tinggal di kos, vaksinasi, dan alur verifikasi relawan PawHome.
+                        </p>
+                    </div>
+
+                    <div id="faqList" class="lg:col-span-8 liquid-glass rounded-[28px] overflow-hidden">
+                        <div class="faq-item">
+                            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" aria-controls="faq-ans-1"
+                                class="w-full px-5 sm:px-7 py-5 text-left flex items-center gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E58D54]/60">
+                                <span class="faq-index w-7 shrink-0 font-heading text-xs font-extrabold tracking-wider text-muted tabular-nums">01</span>
+                                <span class="flex-1 font-heading font-bold text-sm sm:text-[15px] text-main leading-snug">Apakah adopsi hewan di PawHome dikenakan biaya?</span>
+                                <span class="faq-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                                    <svg class="faq-chevron w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </span>
+                            </button>
+                            <div id="faq-ans-1" class="faq-answer-grid">
+                                <div class="faq-answer-inner">
+                                    <div class="px-5 sm:pl-[4.5rem] sm:pr-7 pb-5 sm:pb-6 text-xs sm:text-sm text-muted leading-relaxed">
+                                        Adopsi di PawHome tidak dipungut biaya pembelian (gratis). Pengadopsi hanya berkomitmen menyiapkan kebutuhan perawatan harian, vaksin lanjutan, dan lingkungan yang aman.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" aria-controls="faq-ans-2"
+                                class="w-full px-5 sm:px-7 py-5 text-left flex items-center gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E58D54]/60">
+                                <span class="faq-index w-7 shrink-0 font-heading text-xs font-extrabold tracking-wider text-muted tabular-nums">02</span>
+                                <span class="flex-1 font-heading font-bold text-sm sm:text-[15px] text-main leading-snug">Apakah mahasiswa yang tinggal di kos boleh mengadopsi?</span>
+                                <span class="faq-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                                    <svg class="faq-chevron w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </span>
+                            </button>
+                            <div id="faq-ans-2" class="faq-answer-grid">
+                                <div class="faq-answer-inner">
+                                    <div class="px-5 sm:pl-[4.5rem] sm:pr-7 pb-5 sm:pb-6 text-xs sm:text-sm text-muted leading-relaxed">
+                                        Boleh banget! Pastikan pemilik kos mengizinkan hewan peliharaan dan pilih anabul dengan tag #CocokDiKos yang cenderung kalem serta nyaman di dalam ruangan.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" aria-controls="faq-ans-3"
+                                class="w-full px-5 sm:px-7 py-5 text-left flex items-center gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E58D54]/60">
+                                <span class="faq-index w-7 shrink-0 font-heading text-xs font-extrabold tracking-wider text-muted tabular-nums">03</span>
+                                <span class="flex-1 font-heading font-bold text-sm sm:text-[15px] text-main leading-snug">Bagaimana jika hewan yang saya pilih belum divaksin atau disteril?</span>
+                                <span class="faq-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                                    <svg class="faq-chevron w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </span>
+                            </button>
+                            <div id="faq-ans-3" class="faq-answer-grid">
+                                <div class="faq-answer-inner">
+                                    <div class="px-5 sm:pl-[4.5rem] sm:pr-7 pb-5 sm:pb-6 text-xs sm:text-sm text-muted leading-relaxed">
+                                        Kami mencantumkan status medis secara jujur di setiap kartu. Tim PawHome juga memberikan rekomendasi klinik hewan rekanan di Semarang dengan tarif subsidi untuk vaksin dan steril.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button type="button" onclick="toggleFaq(this)" aria-expanded="false" aria-controls="faq-ans-4"
+                                class="w-full px-5 sm:px-7 py-5 text-left flex items-center gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E58D54]/60">
+                                <span class="faq-index w-7 shrink-0 font-heading text-xs font-extrabold tracking-wider text-muted tabular-nums">04</span>
+                                <span class="flex-1 font-heading font-bold text-sm sm:text-[15px] text-main leading-snug">Berapa lama proses verifikasi setelah saya mengirim form adopsi?</span>
+                                <span class="faq-icon-wrap w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                                    <svg class="faq-chevron w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </span>
+                            </button>
+                            <div id="faq-ans-4" class="faq-answer-grid">
+                                <div class="faq-answer-inner">
+                                    <div class="px-5 sm:pl-[4.5rem] sm:pr-7 pb-5 sm:pb-6 text-xs sm:text-sm text-muted leading-relaxed">
+                                        Relawan kami memproses setiap pengajuan dalam 1×24 jam kerja dan akan langsung menghubungimu melalui WhatsApp untuk menjadwalkan sesi perkenalan.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ======================================
+             VIEW 3: LAPOR HEWAN TERLANTAR (RESCUE)
              ====================================== -->
         <div id="view-rescue" class="view-panel <?= $initialView !== 'rescue' ? 'hidden-view' : '' ?> pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8">
             <div class="max-w-[1380px] mx-auto">
@@ -981,8 +1248,8 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
                                 </div>
                             <?php else: ?>
                                 <?php foreach ($rescueReports as $r):
-                                    $isDone   = $r['status'] === 'Selesai';
-                                    $isActive = $r['status'] === 'Tim Meluncur';
+                                    $isDone      = $r['status'] === 'Selesai';
+                                    $isActive    = $r['status'] === 'Tim Meluncur';
                                     $statusClass = $isDone
                                         ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
                                         : ($isActive

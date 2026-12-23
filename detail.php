@@ -113,9 +113,9 @@ $adminUrl     = is_admin_logged_in() ? 'admin/dashboard.php' : 'admin/login.php'
 $pageTitle    = $pet ? e($pet['name']) . ' — Detail Adopsi PawHome' : 'Anabul Tidak Ditemukan — PawHome';
 
 // Siapkan tag & estimasi biaya dasar untuk anabul terpilih
-$petTags = $pet ? array_values(array_filter(array_map('trim', explode(',', (string) $pet['tags'])))) : [];
-$estMonthly = ($pet && $pet['species'] === 'Anjing') ? 'Rp 505.000 / bulan' : 'Rp 385.000 / bulan';
-$cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
+$petTags      = $pet ? array_values(array_filter(array_map('trim', explode(',', (string) $pet['tags'])))) : [];
+$estMonthly   = ($pet && $pet['species'] === 'Anjing') ? 'Rp 505.000' : 'Rp 385.000';
+$cardAccents  = ['#C98A63', '#D68A8A', '#D9B27C'];
 ?>
 <!DOCTYPE html>
 <html lang="id" class="dark">
@@ -123,6 +123,9 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $pageTitle ?></title>
+
+    <!-- Favicon Logo Tapak Kaki PawHome -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EA965E%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D47A42%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22%23FFFFFF%22%20transform%3D%22translate(8%2C8)%20scale(2)%22%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.5%22%20r%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212.5%22%20r%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M12%2010.5c-3.1%200-5.4%202.5-5.4%205.1%200%201.8%201.3%202.9%203%202.9%201%200%201.7-.4%202.4-.4s1.4.4%202.4.4c1.7%200%203-1.1%203-2.9%200-2.6-2.3-5.1-5.4-5.1z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 
     <!-- Sinkronisasi tema gelap/terang sebelum render -->
     <script>
@@ -180,11 +183,11 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
             </a>
 
             <!-- Center Desktop Navigation Track -->
-            <div id="mainNavTrack" data-active-page="katalog" class="nav-track hidden md:inline-flex">
-                <div id="mainNavSlider" class="liquid-slider"></div>
+            <div id="mainNavTrack" data-active-page="katalog" class="nav-track pill-track is-initializing hidden md:inline-flex">
+                <div id="mainNavSlider" class="liquid-slider" style="opacity:0;"></div>
                 <a href="index.php" data-view="beranda" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Beranda</a>
                 <a href="index.php?view=katalog" data-view="katalog" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-bold text-white">Katalog</a>
-                <a href="panduan.php" data-view="panduan" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Panduan & Biaya</a>
+                <a href="index.php?view=panduan" data-view="panduan" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Panduan & Biaya</a>
                 <a href="index.php?view=rescue" data-view="rescue" class="nav-tab-btn px-4 lg:px-5 py-2 text-xs sm:text-sm font-heading font-semibold text-muted hover:text-main">Lapor Rescue</a>
             </div>
 
@@ -223,7 +226,7 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
             <div class="liquid-glass rounded-full p-1 inline-flex items-center gap-1">
                 <a href="index.php" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Beranda</a>
                 <a href="index.php?view=katalog" class="px-3 py-1.5 rounded-full text-xs font-heading font-bold bg-accent text-white">Katalog</a>
-                <a href="panduan.php" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Panduan</a>
+                <a href="index.php?view=panduan" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Panduan</a>
                 <a href="index.php?view=rescue" class="px-3 py-1.5 rounded-full text-xs font-heading font-semibold text-muted">Rescue</a>
             </div>
         </div>
@@ -233,7 +236,7 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
          MAIN CONTENT: DETAIL ANABUL & FORM ADOPSI
          ========================================== -->
     <main class="flex-1 pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 page-enter">
-        <div class="max-w-[1380px] mx-auto space-y-12">
+        <div class="max-w-[1380px] mx-auto space-y-8 sm:space-y-10">
 
             <!-- Back Link -->
             <div>
@@ -265,74 +268,124 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                     </div>
                 </section>
             <?php else: ?>
-                <!-- Unified 2-Column Detail & Adoption Section -->
-                <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Balanced Equal-Height 2-Column Detail & Adoption Grid -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
 
-                    <!-- Left Column: Visual Portrait + Full Medical & Personality Profile -->
-                    <div class="lg:col-span-7 space-y-6">
-                        <div class="liquid-glass rounded-[32px] overflow-hidden">
+                    <!-- Left Column: Visual Portrait + Complete Profile Card -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="liquid-glass rounded-[32px] overflow-hidden flex-1 flex flex-col">
                             <!-- Hero Photo -->
-                            <div class="relative h-72 sm:h-[420px] overflow-hidden">
+                            <div class="relative h-72 sm:h-[360px] lg:h-[385px] overflow-hidden shrink-0 bg-black/10">
                                 <img src="<?= e(resolve_pet_img($pet['img'])) ?>"
                                      onerror="this.src='https://placehold.co/800x600/2A1E17/E58D54?text=<?= urlencode($pet['name']) ?>'"
                                      alt="<?= e($pet['name']) ?>"
                                      class="w-full h-full object-cover object-center">
                                 <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none"></div>
 
-                                <!-- Status Badge -->
-                                <div class="absolute top-4 left-4 flex items-center gap-2">
-                                    <span class="px-3.5 py-1.5 rounded-full text-xs font-heading font-bold backdrop-blur-md border <?= $pet['status'] === 'Tersedia' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-black/55 text-white/90 border-white/20' ?>">
-                                        <?= $pet['status'] === 'Tersedia' ? '● Siap Diadopsi' : '✓ Sudah Diadopsi' ?>
-                                    </span>
-                                    <span class="px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-xs font-heading font-bold text-white">
-                                        <?= e($pet['species']) ?>
-                                    </span>
+                                <!-- Crisp Status & Species Pills (Readable on bright & dark photos) -->
+                                <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <?php if ($pet['status'] === 'Tersedia'): ?>
+                                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-emerald-400/35 text-xs font-heading font-bold text-emerald-300 shadow-sm">
+                                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                                <span>Siap Diadopsi</span>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-xs font-heading font-bold text-white/95 shadow-sm">
+                                                <span>✓</span>
+                                                <span>Sudah Diadopsi</span>
+                                            </span>
+                                        <?php endif; ?>
+
+                                        <span class="px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-xs font-heading font-bold text-white shadow-sm">
+                                            <?= e($pet['species']) ?>
+                                        </span>
+                                    </div>
                                 </div>
 
-                                <!-- Name & Breed Overlay -->
+                                <!-- Name, Breed & Age Overlay -->
                                 <div class="absolute inset-x-6 bottom-5 flex flex-wrap items-end justify-between gap-3">
-                                    <div>
-                                        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight"><?= e($pet['name']) ?></h1>
-                                        <p class="text-sm text-white/85 mt-0.5"><?= e($pet['breed']) ?> • <?= e($pet['gender']) ?></p>
+                                    <div class="min-w-0">
+                                        <h1 class="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight drop-shadow-sm"><?= e($pet['name']) ?></h1>
+                                        <p class="text-sm text-white/90 mt-0.5 font-medium"><?= e($pet['breed']) ?> • <?= e($pet['gender']) ?></p>
                                     </div>
-                                    <span class="px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-heading font-bold text-white">
+                                    <span class="shrink-0 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-xs font-heading font-bold text-white shadow-sm">
                                         Umur <?= e($pet['age']) ?>
                                     </span>
                                 </div>
                             </div>
 
                             <!-- Profile Details Body -->
-                            <div class="p-6 sm:p-8 space-y-6">
-                                <!-- Quick Spec Grid -->
+                            <div class="p-6 sm:p-7 flex-1 flex flex-col gap-6">
+                                <!-- 4 Uniform Quick Spec Cards -->
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    <div class="glass-input rounded-2xl p-3.5">
-                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Gender</p>
-                                        <p class="font-heading font-bold text-sm text-main mt-1">
-                                            <?= $pet['gender'] === 'Betina' ? '♀ Betina' : '♂ Jantan' ?>
+                                    <!-- Gender -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                                                <circle cx="12" cy="7" r="4"/>
+                                            </svg>
+                                            <span>Gender</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm text-main"><?= e($pet['gender']) ?></p>
+                                    </div>
+
+                                    <!-- Vaksinasi -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 shrink-0 <?= $pet['vaccinated'] ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted' ?>" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+                                                <?php if ($pet['vaccinated']): ?>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                                <?php else: ?>
+                                                    <circle cx="12" cy="12" r="9"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
+                                                <?php endif; ?>
+                                            </svg>
+                                            <span>Vaksinasi</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm <?= $pet['vaccinated'] ? 'text-emerald-600 dark:text-emerald-400' : 'text-main opacity-75' ?>">
+                                            <?= $pet['vaccinated'] ? 'Sudah Vaksin' : 'Belum Vaksin' ?>
                                         </p>
                                     </div>
-                                    <div class="glass-input rounded-2xl p-3.5">
-                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Vaksinasi</p>
-                                        <p class="font-heading font-bold text-sm mt-1 <?= $pet['vaccinated'] ? 'text-emerald-400' : 'text-muted' ?>">
-                                            <?= $pet['vaccinated'] ? '✓ Sudah Vaksin' : 'Belum Vaksin' ?>
+
+                                    <!-- Sterilisasi -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 shrink-0 <?= $pet['sterilized'] ? 'text-accent' : 'text-muted' ?>" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <?php if ($pet['sterilized']): ?>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                                <?php else: ?>
+                                                    <circle cx="12" cy="12" r="9"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
+                                                <?php endif; ?>
+                                            </svg>
+                                            <span>Sterilisasi</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm <?= $pet['sterilized'] ? 'text-accent' : 'text-main opacity-75' ?>">
+                                            <?= $pet['sterilized'] ? 'Sudah Steril' : 'Belum Steril' ?>
                                         </p>
                                     </div>
-                                    <div class="glass-input rounded-2xl p-3.5">
-                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Sterilisasi</p>
-                                        <p class="font-heading font-bold text-sm mt-1 <?= $pet['sterilized'] ? 'text-accent' : 'text-muted' ?>">
-                                            <?= $pet['sterilized'] ? '✓ Sudah Steril' : 'Belum Steril' ?>
+
+                                    <!-- Est. Biaya -->
+                                    <div class="glass-input rounded-2xl p-3.5 flex flex-col gap-1.5">
+                                        <div class="flex items-center gap-1.5 text-[10px] font-heading font-bold uppercase tracking-wider text-muted">
+                                            <svg class="w-3.5 h-3.5 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="2" y="6" width="20" height="12" rx="3"/>
+                                                <circle cx="12" cy="12" r="2.2"/>
+                                            </svg>
+                                            <span>Est. Biaya</span>
+                                        </div>
+                                        <p class="font-heading font-bold text-sm text-main tabular-nums whitespace-nowrap">
+                                            <?= e($estMonthly) ?><span class="text-[11px] font-semibold text-muted">/bln</span>
                                         </p>
-                                    </div>
-                                    <div class="glass-input rounded-2xl p-3.5">
-                                        <p class="text-[10px] font-heading font-bold uppercase tracking-wider text-muted">Est. Biaya</p>
-                                        <p class="font-heading font-bold text-xs sm:text-sm text-main mt-1 tabular-nums"><?= e($estMonthly) ?></p>
                                     </div>
                                 </div>
 
                                 <!-- Bio Story -->
-                                <div class="pl-4 border-l-2 border-[#E58D54] space-y-2">
-                                    <h2 class="font-heading text-xs font-extrabold uppercase tracking-widest text-accent">Tentang <?= e($pet['name']) ?></h2>
-                                    <p class="text-sm sm:text-base text-main leading-relaxed">
+                                <div class="pl-4 border-l-2 border-[var(--accent)] space-y-1.5">
+                                    <h2 class="font-heading text-[11px] font-extrabold uppercase tracking-widest text-accent">Tentang <?= e($pet['name']) ?></h2>
+                                    <p class="text-sm sm:text-[15px] text-main leading-relaxed">
                                         <?= nl2br(e($pet['bio'])) ?>
                                     </p>
                                 </div>
@@ -343,7 +396,7 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                                         <p class="text-[11px] font-heading font-bold uppercase tracking-wider text-muted">Karakter & Kebiasaan</p>
                                         <div class="flex flex-wrap gap-2">
                                             <?php foreach ($petTags as $tag): ?>
-                                                <span class="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-heading font-semibold">
+                                                <span class="px-3 py-1 rounded-full bg-accent-soft border border-[var(--accent)]/20 text-accent text-xs font-heading font-semibold">
                                                     #<?= e($tag) ?>
                                                 </span>
                                             <?php endforeach; ?>
@@ -351,13 +404,22 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                                     </div>
                                 <?php endif; ?>
 
-                                <!-- Helpful Link to Cost Calculator -->
-                                <div class="glass-input rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div class="space-y-0.5">
-                                        <p class="font-heading font-bold text-xs sm:text-sm text-main">Ingin hitung rincian pakan & perawatan bulanan?</p>
-                                        <p class="text-xs text-muted">Sesuaikan dengan kualitas pakan dan frekuensi grooming pilihanmu.</p>
+                                <!-- Helpful Link to Cost Calculator (Pinned to bottom edge) -->
+                                <div class="mt-auto glass-input rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                                    <div class="flex items-start gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="4" y="3" width="16" height="18" rx="3"/>
+                                                <path stroke-linecap="round" d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>
+                                            </svg>
+                                        </div>
+                                        <div class="space-y-0.5 min-w-0">
+                                            <p class="font-heading font-bold text-xs sm:text-sm text-main">Ingin hitung rincian pakan & perawatan bulanan?</p>
+                                            <p class="text-xs text-muted">Sesuaikan dengan kualitas pakan dan frekuensi grooming pilihanmu.</p>
+                                        </div>
                                     </div>
-                                    <a href="panduan.php" class="btn-press shrink-0 px-4 py-2 rounded-full bg-accent-soft text-accent font-heading font-bold text-xs hover:brightness-110 text-center">
+                                    <a href="index.php?view=panduan"
+                                        class="btn-press shrink-0 whitespace-nowrap px-4 py-2.5 rounded-full bg-accent-soft border border-[var(--accent)]/25 text-accent font-heading font-bold text-xs hover:brightness-105 text-center">
                                         Buka Kalkulator →
                                     </a>
                                 </div>
@@ -365,54 +427,59 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                         </div>
                     </div>
 
-                    <!-- Right Column: Adoption Application Form (Sticky) -->
-                    <aside class="lg:col-span-5 lg:sticky lg:top-28">
-                        <div class="liquid-glass rounded-[32px] p-6 sm:p-8 space-y-6">
+                    <!-- Right Column: Adoption Application Form (Equal Height with Left Card) -->
+                    <aside class="lg:col-span-5 flex flex-col">
+                        <div class="liquid-glass rounded-[32px] p-6 sm:p-7 flex-1 flex flex-col">
                             <?php if ($pet['status'] !== 'Tersedia'): ?>
-                                <div class="text-center py-6 space-y-4">
-                                    <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-400 mx-auto flex items-center justify-center">
-                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <div class="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-4">
+                                    <div class="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/25">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </div>
                                     <h2 class="font-heading text-xl sm:text-2xl font-extrabold text-main">
                                         <?= e($pet['name']) ?> Sudah Menemukan Rumah!
                                     </h2>
-                                    <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                                    <p class="text-xs sm:text-sm text-muted leading-relaxed max-w-sm">
                                         Terima kasih atas antusiasmemu. Masih banyak sahabat lain di PawHome yang menunggu keluarga hangat sepertimu.
                                     </p>
-                                    <a href="index.php?view=katalog" class="btn-press inline-flex items-center justify-center gap-2 w-full bg-accent text-white font-heading font-bold text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25">
+                                    <a href="index.php?view=katalog" class="btn-press inline-flex items-center justify-center gap-2 w-full max-w-xs bg-accent text-white font-heading font-bold text-sm py-3.5 rounded-2xl shadow-lg shadow-[#D47A42]/25 mt-2">
                                         <span>Lihat Anabul Lainnya</span>
                                         <span>→</span>
                                     </a>
                                 </div>
                             <?php else: ?>
-                                <div class="space-y-1.5">
-                                    <span class="text-[11px] font-heading font-bold uppercase tracking-widest text-accent">Formulir Adopsi Gratis</span>
-                                    <h2 class="font-heading text-2xl font-extrabold text-main">Ajukan Adopsi <?= e($pet['name']) ?></h2>
+                                <!-- Form Header -->
+                                <div class="pb-5 border-b border-[var(--glass-border-subtle)] space-y-1.5">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-heading font-bold uppercase tracking-widest text-accent">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                                        <span>Formulir Adopsi Gratis</span>
+                                    </span>
+                                    <h2 class="font-heading text-2xl font-extrabold tracking-tight text-main">Ajukan Adopsi <?= e($pet['name']) ?></h2>
                                     <p class="text-xs sm:text-sm text-muted leading-relaxed">
                                         Isi data singkat di bawah ini. Relawan PawHome akan menghubungimu lewat WhatsApp dalam 1×24 jam untuk sesi kenalan.
                                     </p>
                                 </div>
 
-                                <form method="POST" action="detail.php?id=<?= (int) $pet['id'] ?>" class="space-y-4">
+                                <!-- Form Body -->
+                                <form method="POST" action="detail.php?id=<?= (int) $pet['id'] ?>" class="flex-1 flex flex-col gap-4 pt-5">
                                     <input type="hidden" name="action" value="adopt">
                                     <input type="hidden" name="pet_id" value="<?= (int) $pet['id'] ?>">
 
                                     <div>
-                                        <label for="adoptName" class="block text-xs font-semibold text-muted mb-1.5">Nama Lengkap</label>
+                                        <label for="adoptName" class="block text-xs font-heading font-semibold text-main mb-1.5">Nama Lengkap</label>
                                         <input id="adoptName" name="adopter" required type="text" placeholder="Nama lengkap kamu"
-                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm placeholder:text-muted">
                                     </div>
 
                                     <div>
-                                        <label for="adoptPhone" class="block text-xs font-semibold text-muted mb-1.5">Nomor WhatsApp Aktif</label>
+                                        <label for="adoptPhone" class="block text-xs font-heading font-semibold text-main mb-1.5">Nomor WhatsApp Aktif</label>
                                         <input id="adoptPhone" name="phone" required type="tel" placeholder="08xxxxxxxxxx"
-                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm placeholder:text-muted">
                                     </div>
 
                                     <div>
-                                        <label for="adoptResidence" class="block text-xs font-semibold text-muted mb-1.5">Tempat Tinggal Saat Ini</label>
+                                        <label for="adoptResidence" class="block text-xs font-heading font-semibold text-main mb-1.5">Tempat Tinggal Saat Ini</label>
                                         <select id="adoptResidence" name="residence" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
                                             <option value="Rumah Pribadi">Tinggal di Rumah Pribadi</option>
                                             <option value="Kos Pet-Friendly">Tinggal di Kos Pet-Friendly</option>
@@ -420,16 +487,16 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                                         </select>
                                     </div>
 
-                                    <div>
-                                        <label for="adoptReason" class="block text-xs font-semibold text-muted mb-1.5">Alasan & Kesiapan Merawat</label>
-                                        <textarea id="adoptReason" name="reason" rows="3" required
+                                    <div class="flex-1 flex flex-col">
+                                        <label for="adoptReason" class="block text-xs font-heading font-semibold text-main mb-1.5">Alasan & Kesiapan Merawat</label>
+                                        <textarea id="adoptReason" name="reason" rows="4" required
                                             placeholder="Ceritakan singkat lingkungan tempat tinggal dan alasan ingin mengadopsi <?= e($pet['name']) ?>..."
-                                            class="glass-input w-full px-4 py-3 rounded-2xl text-sm"></textarea>
+                                            class="glass-input w-full flex-1 min-h-[116px] px-4 py-3 rounded-2xl text-sm resize-none placeholder:text-muted"></textarea>
                                     </div>
 
-                                    <label class="flex items-start gap-2.5 text-xs text-muted cursor-pointer pt-1">
-                                        <input type="checkbox" required class="mt-0.5 accent-[#E58D54] rounded cursor-pointer">
-                                        <span>Saya berkomitmen merawat <?= e($pet['name']) ?> dengan penuh kasih sayang, menyediakan pakan & kesehatan rutin, serta tidak memperjualbelikannya.</span>
+                                    <label class="glass-input rounded-2xl p-3.5 flex items-start gap-3 text-xs text-muted leading-relaxed cursor-pointer hover:border-[var(--accent)]/45 transition-colors">
+                                        <input type="checkbox" required class="mt-0.5">
+                                        <span>Saya berkomitmen merawat <strong class="text-main font-semibold"><?= e($pet['name']) ?></strong> dengan penuh kasih sayang, menyediakan pakan & kesehatan rutin, serta tidak memperjualbelikannya.</span>
                                     </label>
 
                                     <button type="submit"
@@ -438,11 +505,12 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                                     </button>
                                 </form>
 
-                                <div class="pt-2 border-t border-[var(--glass-border-subtle)] flex items-center gap-2.5 text-[11px] text-muted">
-                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <!-- Footer Security Note -->
+                                <div class="mt-5 pt-4 border-t border-[var(--glass-border-subtle)] flex items-center gap-2.5 text-xs text-muted">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                                     </svg>
-                                    <span>Adopsi di PawHome <strong>gratis tanpa biaya pembelian</strong>.</span>
+                                    <span>Adopsi di PawHome <strong class="text-main font-semibold">gratis tanpa biaya pembelian</strong>.</span>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -454,7 +522,7 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                  REKOMENDASI ANABUL LAINNYA
                  ========================================== -->
             <?php if (!empty($otherPets)): ?>
-                <section class="pt-6 space-y-6">
+                <section class="pt-8 space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                         <div>
                             <h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-main">Anabul Lain yang Menunggu</h2>
@@ -481,22 +549,22 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                                     <div class="absolute inset-x-4 bottom-3.5 z-30 flex items-end justify-between gap-2">
                                         <div class="min-w-0">
                                             <h3 class="font-heading text-xl font-extrabold text-white leading-tight truncate"><?= e($op['name']) ?></h3>
-                                            <p class="text-xs text-white/80 truncate"><?= e($op['breed']) ?></p>
+                                            <p class="text-xs text-white/85 truncate"><?= e($op['breed']) ?></p>
                                         </div>
-                                        <span class="shrink-0 text-xs font-heading font-bold text-white/95 bg-black/35 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+                                        <span class="shrink-0 text-xs font-heading font-bold text-white/95 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
                                             <?= e($op['age']) ?>
                                         </span>
                                     </div>
                                 </div>
 
-                                <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                                <div class="p-5 flex-1 flex flex-col justify-between gap-4">
                                     <div class="pl-3.5 border-l-2 space-y-2" style="border-color: <?= $accent ?>;">
-                                        <div class="flex items-center gap-3 text-xs text-muted">
+                                        <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
                                             <span><?= e($op['species']) ?></span>
                                             <span>•</span>
                                             <span><?= e($op['gender']) ?></span>
                                             <span>•</span>
-                                            <span class="<?= $op['vaccinated'] ? 'text-emerald-400 font-semibold' : '' ?>">
+                                            <span class="<?= $op['vaccinated'] ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : '' ?>">
                                                 <?= $op['vaccinated'] ? 'Vaksin' : 'Belum Vaksin' ?>
                                             </span>
                                         </div>
@@ -508,7 +576,7 @@ $cardAccents = ['#C98A63', '#D68A8A', '#D9B27C'];
                                     </div>
 
                                     <a href="detail.php?id=<?= (int) $op['id'] ?>"
-                                        class="btn-press w-full bg-accent text-white font-heading font-bold text-xs sm:text-sm py-3 rounded-2xl shadow-md shadow-[#D47A42]/20 text-center block">
+                                        class="btn-press mt-auto w-full bg-accent text-white font-heading font-bold text-xs sm:text-sm py-3 rounded-2xl shadow-md shadow-[#D47A42]/20 text-center block">
                                         Lihat Detail & Adopsi
                                     </a>
                                 </div>

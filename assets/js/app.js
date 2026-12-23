@@ -46,8 +46,17 @@
     let calcTier = 'menengah';
 
     /* ==========================================
-       2. UTILITAS ESCAPE HTML, TEMA & TOAST
+       2. UTILITAS ESCAPE HTML, FAVICON, TEMA & TOAST
        ========================================== */
+    function initFavicon() {
+        if (document.querySelector('link[rel*="icon"]')) return;
+        const link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/svg+xml';
+        link.href = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EA965E%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D47A42%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22%23FFFFFF%22%20transform%3D%22translate(8%2C8)%20scale(2)%22%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%226.5%22%20r%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%2216.5%22%20cy%3D%228.5%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212.5%22%20r%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M12%2010.5c-3.1%200-5.4%202.5-5.4%205.1%200%201.8%201.3%202.9%203%202.9%201%200%201.7-.4%202.4-.4s1.4.4%202.4.4c1.7%200%203-1.1%203-2.9%200-2.6-2.3-5.1-5.4-5.1z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E';
+        document.head.appendChild(link);
+    }
+
     function escapeHtml(str) {
         return String(str ?? '')
             .replace(/&/g, '&amp;')
@@ -117,6 +126,9 @@
         if (instant) {
             slider.style.transition = 'none';
             track.classList.add('is-initializing');
+        } else if (track.classList.contains('is-initializing')) {
+            track.classList.remove('is-initializing');
+            void slider.offsetWidth;
         }
 
         const offsetX = Math.round((btnRect.left - trackRect.left - 4) * 100) / 100;
@@ -148,6 +160,9 @@
         activeView = targetView;
 
         // Perbarui tampilan tombol navbar desktop
+        const navTrack = document.getElementById('mainNavTrack');
+        if (navTrack) navTrack.dataset.activePage = targetView;
+
         document.querySelectorAll('#mainNavTrack .nav-tab-btn').forEach(btn => {
             const isMatch = btn.dataset.view === targetView;
             btn.classList.toggle('text-white', isMatch);
@@ -155,7 +170,7 @@
             btn.classList.toggle('text-muted', !isMatch);
             btn.classList.toggle('font-semibold', !isMatch);
         });
-        positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${targetView}"]`);
+        positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${targetView}"]`, isSame);
 
         // Perbarui tampilan tombol navbar mobile
         document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
@@ -190,16 +205,22 @@
 
                 nextEl.classList.remove('hidden-view');
                 nextEl.classList.add('view-entering');
+                void nextEl.offsetWidth;
                 requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        nextEl.classList.remove('view-entering');
-                    });
+                    nextEl.classList.remove('view-entering');
                 });
 
                 if (targetView === 'beranda') {
-                    setTimeout(() => syncQuizSliders(), 50);
+                    requestAnimationFrame(() => syncQuizSliders(true));
                 }
-            }, 170);
+                if (targetView === 'panduan') {
+                    requestAnimationFrame(() => {
+                        positionSlider('calcSpeciesTrack', 'calcSpeciesSlider', `[data-species="${calcSpecies}"]`, true);
+                        positionSlider('calcTierTrack', 'calcTierSlider', `[data-tier="${calcTier}"]`, true);
+                        renderCalculator();
+                    });
+                }
+            }, 120);
         } else {
             document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden-view'));
             nextEl.classList.remove('hidden-view');
@@ -537,10 +558,10 @@
     /* ==========================================
        6. QUIZ "JODOH ANABUL" (3 KLIK MATCHING)
        ========================================== */
-    function syncQuizSliders() {
-        positionSlider('quizSpeciesTrack', 'quizSpeciesSlider', `[data-qspecies="${quizState.species}"]`);
-        positionSlider('quizHomeTrack', 'quizHomeSlider', `[data-qhome="${quizState.home}"]`);
-        positionSlider('quizVibeTrack', 'quizVibeSlider', `[data-qvibe="${quizState.vibe}"]`);
+    function syncQuizSliders(instant = false) {
+        positionSlider('quizSpeciesTrack', 'quizSpeciesSlider', `[data-qspecies="${quizState.species}"]`, instant);
+        positionSlider('quizHomeTrack', 'quizHomeSlider', `[data-qhome="${quizState.home}"]`, instant);
+        positionSlider('quizVibeTrack', 'quizVibeSlider', `[data-qvibe="${quizState.vibe}"]`, instant);
     }
 
     function setQuizOption(key, value) {
@@ -562,7 +583,7 @@
                 btn.classList.toggle('text-muted', !active);
                 btn.classList.toggle('font-semibold', !active);
             });
-            syncQuizSliders();
+            syncQuizSliders(false);
         }
         renderQuizMatch(true);
     }
@@ -1408,6 +1429,82 @@
         }
     }
 
+    /**
+     * Animasi sliding pill & prefetch cepat saat klik tautan antar halaman PHP
+     */
+    function initNavLinkTransitions() {
+        const prefetched = new Set();
+        const prefetchHref = (href) => {
+            if (!href || prefetched.has(href) || href.startsWith('#') || href.startsWith('http')) return;
+            prefetched.add(href);
+            const linkEl = document.createElement('link');
+            linkEl.rel = 'prefetch';
+            linkEl.href = href;
+            document.head.appendChild(linkEl);
+        };
+
+        // Prefetch halaman tujuan saat kursor diarahkan ke tombol/link internal
+        document.querySelectorAll('a[href$=".php"], a[href*=".php?"]').forEach(a => {
+            const href = a.getAttribute('href');
+            a.addEventListener('mouseenter', () => prefetchHref(href), { passive: true, once: true });
+            a.addEventListener('touchstart', () => prefetchHref(href), { passive: true, once: true });
+        });
+
+        const navTrack = document.getElementById('mainNavTrack');
+        if (!navTrack) return;
+
+        navTrack.querySelectorAll('a.nav-tab-btn').forEach(link => {
+            link.addEventListener('click', (e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+                const targetHref = link.getAttribute('href');
+                const targetView = link.dataset.view;
+                if (!targetHref || !targetView) return;
+
+                const currentNav = navTrack.dataset.activePage || activeView;
+                if (targetView === currentNav) {
+                    e.preventDefault();
+                    return;
+                }
+
+                e.preventDefault();
+                navTrack.dataset.activePage = targetView;
+
+                navTrack.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                    const isMatch = btn === link;
+                    btn.classList.toggle('text-white', isMatch);
+                    btn.classList.toggle('font-bold', isMatch);
+                    btn.classList.toggle('text-muted', !isMatch);
+                    btn.classList.toggle('font-semibold', !isMatch);
+                });
+                positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${targetView}"]`, false);
+
+                const mainEl = document.querySelector('main');
+                if (mainEl) {
+                    mainEl.style.transition = 'opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1)';
+                    mainEl.style.opacity = '0';
+                    mainEl.style.transform = 'translateY(6px)';
+                }
+
+                setTimeout(() => {
+                    window.location.href = targetHref;
+                }, 140);
+            });
+        });
+
+        window.addEventListener('pageshow', (e) => {
+            const mainEl = document.querySelector('main');
+            if (mainEl) {
+                mainEl.style.opacity = '';
+                mainEl.style.transform = '';
+            }
+            if (e.persisted) {
+                const activeNav = navTrack.dataset.activePage || activeView;
+                positionSlider('mainNavTrack', 'mainNavSlider', `[data-view="${activeNav}"]`, true);
+            }
+        });
+    }
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             document.querySelectorAll('.modal-backdrop.active').forEach(m => m.classList.remove('active'));
@@ -1420,6 +1517,7 @@
        ========================================== */
     function initApp() {
         try {
+            initFavicon();
             initTheme();
             enhanceCustomSelects(document, false);
             updateFavBadge();
@@ -1432,6 +1530,7 @@
             initRoadmapHover();
             initPeekingCatInteraction();
             initImagePreview();
+            initNavLinkTransitions();
 
             // Tampilkan notifikasi flash dari PHP jika ada
             if (window.PAWHOME_FLASH && window.PAWHOME_FLASH.message) {
@@ -1452,7 +1551,7 @@
                 }
                 // Quiz Jodoh Anabul
                 if (document.getElementById('quizSpeciesTrack')) {
-                    syncQuizSliders();
+                    syncQuizSliders(instant);
                 }
                 // Kalkulator Panduan & Biaya
                 if (document.getElementById('calcSpeciesTrack')) {
