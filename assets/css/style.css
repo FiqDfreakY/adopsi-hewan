@@ -1,0 +1,707 @@
+/* ==========================================================
+   PAWHOME — STYLESHEET UTAMA (LIQUID GLASS DESIGN SYSTEM)
+   Simpan isi file ini ke: assets/css/style.css
+   Proyek Pemrograman Web Dasar
+   ========================================================== */
+
+/* ==========================================
+   1. DESIGN TOKENS (WARM LIGHT & ESPRESSO DARK)
+   ========================================== */
+:root {
+    --bg-main: #FAF5F0;
+    --bg-glow-1: rgba(212, 122, 66, 0.14);
+    --bg-glow-2: rgba(229, 141, 84, 0.09);
+    --text-main: #231812;
+    --text-muted: #6E5D53;
+    --accent: #D47A42;
+    --accent-hover: #BF6832;
+    --accent-soft: rgba(212, 122, 66, 0.14);
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-strong-bg: rgba(255, 252, 249, 0.95);
+    --glass-border: rgba(140, 95, 65, 0.16);
+    --glass-border-subtle: rgba(140, 95, 65, 0.12);
+    --glass-shadow: 0 14px 36px rgba(68, 42, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --input-bg: rgba(255, 255, 255, 0.72);
+    --roadmap-track: rgba(212, 122, 66, 0.12);
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark {
+    --bg-main: #18110D;
+    --bg-glow-1: rgba(229, 141, 84, 0.13);
+    --bg-glow-2: rgba(196, 108, 52, 0.08);
+    --text-main: #F7EFE9;
+    --text-muted: #A9998E;
+    --accent: #E58D54;
+    --accent-hover: #F09C66;
+    --accent-soft: rgba(229, 141, 84, 0.15);
+    --glass-bg: rgba(36, 26, 20, 0.68);
+    --glass-strong-bg: rgba(30, 21, 16, 0.94);
+    --glass-border: rgba(255, 224, 198, 0.12);
+    --glass-border-subtle: rgba(255, 224, 198, 0.09);
+    --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 232, 214, 0.06);
+    --input-bg: rgba(20, 14, 10, 0.56);
+    --roadmap-track: rgba(255, 224, 198, 0.06);
+}
+
+/* ==========================================
+   2. BASE BODY & COLOR UTILITIES
+   ========================================== */
+html {
+    scroll-behavior: smooth;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
+body {
+    background-color: var(--bg-main);
+    background-image:
+        radial-gradient(640px circle at 12% 10%, var(--bg-glow-1), transparent 65%),
+        radial-gradient(560px circle at 88% 18%, var(--bg-glow-2), transparent 62%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.text-main {
+    color: var(--text-main);
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-accent {
+    color: var(--accent);
+}
+
+.bg-accent {
+    background: linear-gradient(135deg, #EA965E 0%, #D47A42 100%);
+    transition: filter 0.22s ease, transform 0.2s var(--ease-smooth), box-shadow 0.25s ease;
+}
+
+.bg-accent:hover {
+    filter: brightness(1.06);
+}
+
+.bg-accent-soft {
+    background-color: var(--accent-soft);
+}
+
+/* ==========================================
+   3. LIQUID GLASS SURFACES & FORM INPUTS
+   ========================================== */
+.liquid-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+
+.liquid-glass-strong {
+    background: var(--glass-strong-bg);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 232, 214, 0.08);
+}
+
+.glass-input {
+    background: var(--input-bg);
+    border: 1px solid var(--glass-border-subtle);
+    color: var(--text-main);
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.glass-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Gaya tombol unggah berkas foto pada halaman admin */
+.glass-file-input::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #EA965E 0%, #D47A42 100%);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.glass-file-input::file-selector-button:hover {
+    filter: brightness(1.08);
+}
+
+/* ==========================================
+   4. SLIDING LIQUID PILL TRACKS & BUTTON PRESS
+   ========================================== */
+.nav-track,
+.pill-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 9999px;
+    background: var(--input-bg);
+    border: 1px solid var(--glass-border-subtle);
+}
+
+.liquid-slider {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #EA965E 0%, #D47A42 100%);
+    box-shadow: 0 6px 18px rgba(212, 122, 66, 0.35);
+    transition: transform 0.38s var(--ease-smooth), width 0.38s var(--ease-smooth), opacity 0.22s ease;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform, width;
+}
+
+.pill-track.is-initializing .liquid-slider {
+    transition: none !important;
+}
+
+.nav-tab-btn,
+.pill-tab-btn {
+    position: relative;
+    z-index: 1;
+    border-radius: 9999px;
+    transition: color 0.25s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-press {
+    transition: transform 0.2s var(--ease-smooth), box-shadow 0.25s ease, border-color 0.22s ease, color 0.22s ease, filter 0.22s ease;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.btn-press:active {
+    transform: scale(0.96);
+}
+
+/* ==========================================
+   5. VIEW & SECTION TRANSITIONS
+   ========================================== */
+.view-panel {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.24s var(--ease-smooth), transform 0.28s var(--ease-smooth);
+}
+
+.view-panel.hidden-view {
+    display: none;
+}
+
+.view-panel.view-leaving,
+.view-panel.view-entering {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-enter {
+    animation: pageFadeIn 0.36s var(--ease-smooth) both;
+}
+
+/* ==========================================
+   6. INTERACTIVE PLUSH BLACK CAT ("SI KURO")
+   ========================================== */
+.peeking-cat-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: -14px;
+    cursor: grab;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.peeking-cat-wrap:active {
+    cursor: grabbing;
+}
+
+.peeking-cat-svg {
+    width: 340px;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.26));
+}
+
+@media (min-width: 640px) {
+    .peeking-cat-svg {
+        width: 450px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .peeking-cat-svg {
+        width: 530px;
+        max-width: none;
+    }
+}
+
+.cat-eyes-open {
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.cat-eyes-happy {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.peeking-cat-wrap.is-petting .cat-eyes-open {
+    opacity: 0;
+}
+
+.peeking-cat-wrap.is-petting .cat-eyes-happy {
+    opacity: 1;
+}
+
+.cat-eye-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: catBlink 5.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes catBlink {
+    0%, 88%, 94%, 100% {
+        transform: scaleY(1);
+    }
+    91% {
+        transform: scaleY(0.05);
+    }
+}
+
+/* ==========================================
+   7. EDITORIAL SPLIT-TOP PET CARDS
+   ========================================== */
+.pet-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.34s var(--ease-smooth), border-color 0.28s ease, box-shadow 0.34s var(--ease-smooth);
+}
+
+.pet-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(229, 141, 84, 0.42);
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(229, 141, 84, 0.14);
+}
+
+.pet-card-orb {
+    transition: transform 0.22s var(--ease-smooth);
+}
+
+.pet-card-orb:hover {
+    transform: scale(1.1);
+}
+
+/* ==========================================
+   8. WINDING ROADMAP (4 LANGKAH ADOPSI)
+   ========================================== */
+.roadmap-dash {
+    animation: roadmapDashFlow 24s linear infinite;
+}
+
+@keyframes roadmapDashFlow {
+    from {
+        stroke-dashoffset: 0;
+    }
+    to {
+        stroke-dashoffset: -240;
+    }
+}
+
+.roadmap-card {
+    transition: transform 0.32s var(--ease-smooth), border-color 0.28s ease, box-shadow 0.32s var(--ease-smooth);
+}
+
+.roadmap-card.is-highlighted {
+    transform: translateY(-4px);
+    border-color: rgba(229, 141, 84, 0.55);
+    box-shadow: 0 18px 36px rgba(212, 122, 66, 0.18), 0 0 0 1px rgba(229, 141, 84, 0.2);
+}
+
+.roadmap-node {
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.28s var(--ease-smooth), background-color 0.25s ease, color 0.25s ease, box-shadow 0.28s ease;
+}
+
+.roadmap-node.is-highlighted,
+.roadmap-node:hover,
+.roadmap-node:focus-visible {
+    transform: translate(-50%, -50%) scale(1.12);
+    background: linear-gradient(135deg, #EA965E 0%, #D47A42 100%);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 6px var(--accent-soft), 0 10px 22px rgba(212, 122, 66, 0.38);
+    outline: none;
+}
+
+/* ==========================================
+   9. TESTIMONIAL SPEECH BUBBLE & FADE MASK
+   ========================================== */
+.speech-bubble-card {
+    position: relative;
+}
+
+.speech-bubble-card::after {
+    content: '';
+    position: absolute;
+    left: 30px;
+    bottom: -8px;
+    width: 15px;
+    height: 15px;
+    background: var(--glass-bg);
+    border-right: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    transform: rotate(45deg);
+    border-bottom-right-radius: 3px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.testimonial-scroll-mask[data-fade="right"] {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 84%, transparent 100%);
+}
+
+.testimonial-scroll-mask[data-fade="left"] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 100%);
+}
+
+.testimonial-scroll-mask[data-fade="both"] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 86%, transparent 100%);
+}
+
+.testimonial-scroll-mask[data-fade="none"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+/* ==========================================
+   10. FILTER & CUSTOM LIQUID GLASS DROPDOWNS
+   ========================================== */
+.filter-dropdown-menu,
+.custom-select-menu {
+    transform-origin: top center;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-smooth), transform 0.24s var(--ease-smooth);
+    will-change: opacity, transform;
+}
+
+.custom-select-menu.dropup {
+    transform-origin: bottom center;
+    transform: translateY(6px) scale(0.96);
+}
+
+.filter-dropdown-menu.open,
+.custom-select-menu.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.filter-dropdown-chevron,
+.custom-select-chevron {
+    transition: transform 0.26s var(--ease-smooth);
+}
+
+.filter-dropdown-wrap.is-open .filter-dropdown-chevron,
+.custom-select-wrap.is-open .custom-select-chevron {
+    transform: rotate(180deg);
+}
+
+/* ==========================================
+   11. SMOOTH FAQ ACCORDION (AUTO-CLOSE)
+   ========================================== */
+.faq-item {
+    transition: background-color 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+}
+
+.faq-item + .faq-item {
+    border-top: 1px solid var(--glass-border-subtle);
+}
+
+.faq-item:hover {
+    background-color: rgba(212, 122, 66, 0.04);
+}
+
+.faq-item.open {
+    background-color: rgba(212, 122, 66, 0.07);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+html.dark .faq-item:hover {
+    background-color: rgba(229, 141, 84, 0.045);
+}
+
+html.dark .faq-item.open {
+    background-color: rgba(229, 141, 84, 0.085);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.faq-index {
+    transition: color 0.28s var(--ease-smooth);
+}
+
+.faq-item:hover .faq-index,
+.faq-item.open .faq-index {
+    color: var(--accent);
+}
+
+.faq-answer-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.36s var(--ease-smooth);
+}
+
+.faq-item.open .faq-answer-grid {
+    grid-template-rows: 1fr;
+}
+
+.faq-answer-inner {
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.24s var(--ease-smooth), transform 0.32s var(--ease-smooth);
+}
+
+.faq-item.open .faq-answer-inner {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.32s var(--ease-smooth) 0.06s, transform 0.36s var(--ease-smooth) 0.04s;
+}
+
+.faq-icon-wrap {
+    background: var(--input-bg);
+    border: 1px solid var(--glass-border-subtle);
+    color: var(--accent);
+    transition: background-color 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth), color 0.28s var(--ease-smooth), transform 0.24s var(--ease-smooth);
+}
+
+.faq-item:hover .faq-icon-wrap {
+    border-color: rgba(229, 141, 84, 0.4);
+}
+
+.faq-item.open .faq-icon-wrap {
+    background-color: var(--accent);
+    border-color: transparent;
+    color: #FFFFFF;
+}
+
+.faq-chevron {
+    transition: transform 0.34s var(--ease-smooth);
+}
+
+.faq-item.open .faq-chevron {
+    transform: rotate(180deg);
+}
+
+/* ==========================================
+   12. CUSTOM LIQUID GLASS RANGE SLIDER
+   ========================================== */
+.groom-slider-wrap {
+    position: relative;
+    height: 36px;
+    display: flex;
+    align-items: center;
+}
+
+.groom-slider-track {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    border-radius: 9999px;
+    background: var(--input-bg);
+    border: 1px solid var(--glass-border-subtle);
+    overflow: visible;
+}
+
+.groom-slider-fill {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: -1px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #D47A42, #F0A36E);
+    box-shadow: 0 0 14px rgba(229, 141, 84, 0.45);
+    transition: width 0.34s var(--ease-smooth);
+    pointer-events: none;
+}
+
+.groom-slider-thumb {
+    position: absolute;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #FFF7F0, #F3C49F);
+    border: 3px solid var(--accent);
+    box-shadow: 0 4px 14px rgba(212, 122, 66, 0.5), 0 0 0 0 var(--accent-soft);
+    transform: translate(-50%, -50%) scale(1);
+    transition: left 0.34s var(--ease-smooth), transform 0.22s var(--ease-smooth), box-shadow 0.25s ease;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.groom-slider-wrap:hover .groom-slider-thumb,
+.groom-slider-wrap.is-dragging .groom-slider-thumb {
+    transform: translate(-50%, -50%) scale(1.16);
+    box-shadow: 0 6px 18px rgba(212, 122, 66, 0.6), 0 0 0 7px var(--accent-soft);
+}
+
+.groom-slider-native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 5;
+    margin: 0;
+}
+
+.groom-step-btn {
+    transition: color 0.25s ease, transform 0.2s var(--ease-smooth);
+}
+
+.groom-step-btn:active {
+    transform: scale(0.94);
+}
+
+/* ==========================================
+   13. BANNER BANTU RESCUE & LIVE FEED
+   ========================================== */
+.help-way-card {
+    transition: transform 0.3s var(--ease-smooth), border-color 0.28s ease, background-color 0.28s ease;
+}
+
+.help-way-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(229, 141, 84, 0.45);
+}
+
+.rescue-feed-item {
+    transition: background-color 0.26s var(--ease-smooth), box-shadow 0.26s var(--ease-smooth);
+}
+
+.rescue-feed-item + .rescue-feed-item {
+    border-top: 1px solid var(--glass-border-subtle);
+}
+
+.rescue-feed-item:hover {
+    background-color: rgba(212, 122, 66, 0.045);
+}
+
+html.dark .rescue-feed-item:hover {
+    background-color: rgba(229, 141, 84, 0.055);
+}
+
+@keyframes livePulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+.live-pulse-ring {
+    animation: livePulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* ==========================================
+   14. MODALS, QUIZ & COMPARE DOCK
+   ========================================== */
+.modal-backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.modal-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-panel {
+    transform: scale(0.95) translateY(12px);
+    opacity: 0;
+    transition: transform 0.32s var(--ease-smooth), opacity 0.26s ease;
+}
+
+.modal-backdrop.active .modal-panel {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.quiz-result-swap {
+    transition: opacity 0.24s var(--ease-smooth), transform 0.28s var(--ease-smooth);
+}
+
+.quiz-result-swap.is-swapping {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+}
+
+.compare-dock {
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.36s var(--ease-smooth), opacity 0.26s ease;
+}
+
+.compare-dock.is-visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.compare-orb-active {
+    background: linear-gradient(135deg, #EA965E 0%, #D47A42 100%) !important;
+    border-color: rgba(255, 232, 214, 0.45) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px rgba(212, 122, 66, 0.45);
+}
